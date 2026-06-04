@@ -725,6 +725,42 @@ Agent plugins must reliably update existing FR, TR, and TEST requirement records
 
 MCP Server must support an audited consolidation plan that inventories outstanding work from a long session, separates validated changes from unresolved dirty work, and sequences completion through Byrd gates before deploy or publish.
 
+## FR-MCP-108 TODO Markdown description preservation
+
+TODO create, update, read, audit, and projection paths shall preserve description Markdown formatting and whitespace instead of normalizing or stripping meaningful content.
+
+## FR-MCP-109 Batch requirements mutation
+
+The MCP Server shall allow agents and API clients to create or update multiple functional, technical, and test requirements in one atomic request by submitting a records array.
+
+## FR-MCP-110 Deterministic Nuke PowerShell execution
+
+Nuke build and deployment automation SHALL run PowerShell child hosts with non-interactive, no-profile flags so user profiles, prompts, aliases, and interactive host behavior cannot alter scripted execution.
+
+## FR-MCP-111 Package workflow closeout skills across McpServer plugins
+
+All McpServer plugin distributions expose sync-logs, commit-sync, and wrap-up as packaged skills so agents can synchronize logs, commit and push interrupted work, and close out MCP-backed work consistently across plugin families.
+
+## FR-MCP-AGENT-PARITY-001 FR-MCP-AGENT-PARITY-001
+
+Placeholder requirement backfilled for TODO link FR-MCP-AGENT-PARITY-001.
+
+## FR-MCP-AGENT-PARITY-002 FR-MCP-AGENT-PARITY-002
+
+Placeholder requirement backfilled for TODO link FR-MCP-AGENT-PARITY-002.
+
+## FR-MCP-LIVE-CODEX-20260603T2014Z Live Codex plugin acceptanceCriteria verification
+
+Temporary live verification for plugin acceptanceCriteria rollout.
+
+## FR-MCP-LIVE-CODEX-20260603T2015Z Live Codex plugin acceptanceCriteria verification
+
+Temporary live verification for plugin acceptanceCriteria rollout.
+
+## FR-MCP-PLUGIN-SKILLS-001 Package workflow closeout skills across McpServer plugins
+
+All McpServer plugin distributions expose sync-logs, commit-sync, and wrap-up as packaged skills so agents can synchronize logs, commit/push interrupted work, and close out MCP-backed work consistently across plugin families.
+
 ## FR-MCP-REPL-001 YAML Protocol STDIO REPL Host
 
 The server shall provide a YAML-envelope STDIO REPL host that accepts structured commands over standard input, executes operations against workspace services, and returns structured YAML responses over standard output. The REPL host shall support the same trust bootstrap, authentication, and workspace resolution semantics as the HTTP and MCP STDIO transports.
@@ -792,6 +828,28 @@ All REPL functional requirements (FR-MCP-REPL-001 through FR-MCP-REPL-005) are c
 
 **Covered by:** `MarkerFileClientOptionsResolver.TryResolveWithDiagnostics`, `Program.cs` (`--workspace-path` / `--marker-file`), `McpClientBase.EnsureAuthenticated`
 
+## FR-MCP-REQAC-001 Structured acceptance criteria on requirements
+
+FR/TR/TEST requirements support structured acceptance criteria using the same {id,text,isSatisfied,evidence} shape as TODO acceptance criteria, settable on create/update and returned on get.
+
+## FR-MCP-REQAC-002 Copy acceptance criteria from a TODO to a requirement
+
+A copy operation populates a requirement's acceptance criteria from a TODO's acceptance criteria verbatim (field-for-field).
+
+## FR-MCP-REQAC-PLUGIN-001 Plugin acceptanceCriteria rollout
+
+All Bash and TypeScript MCP plugin families expose structured acceptanceCriteria on FR/TR/TEST create and update flows, including copy-from-TODO support where applicable.
+**Acceptance Criteria:**
+- [x] Bash and TypeScript plugin live gates preserve structured acceptanceCriteria through workflow and REST round-trip verification. (evidence: Live FR-CODEXBIND-001 workflow create/get plus REST GET returned AC-CODEXBIND-001 after service and REPL tool updates.)
+
+## FR-MCP-REQACPLUGIN-001 Plugins expose AcceptanceCriteria on requirements surface
+
+Every MCP server plugin (bash and TypeScript families) lets its agent set and read structured acceptanceCriteria ({id,text,isSatisfied,evidence}) on FR/TR/TEST create/update via the plugin command surface, including hydration on partial updates.
+**Acceptance Criteria:**
+- [ ] Bash family typed-params builder emits acceptanceCriteria block on create+update for FR/TR/TEST
+- [ ] TypeScript family tool inputSchema declares acceptanceCriteria + typedParams forwards it
+- [ ] Plugin tests cover both create and partial-update hydration paths
+
 ## FR-SUPPORT-010 MCP Context Unification
 
 Local MCP server providing context retrieval, TODO management, repository access, session logging, and ingestion capabilities for AI agent integration.
@@ -815,4 +873,8 @@ Session log POST shall return RFC 7807 ProblemDetails on body-binding or validat
 Session log REST shall expose `GET /mcpserver/sessionlog/{agent}/{sessionId}` (single-record fetch under tenancy) and `POST /mcpserver/sessionlog/{agent}/{sessionId}/turn` (turn-append by RequestId). Unsupported verbs on either route return 405 Method Not Allowed with an `Allow` header.
 
 **Covered by:** `SessionLogController.GetByIdAsync`, `SessionLogController.UpsertTurnAsync`, `SessionLogService.GetAsync`, `SessionLogService.UpsertTurnAsync`
+
+## FR-TEST-002 FR-TEST-002
+
+Placeholder requirement backfilled for TODO link FR-TEST-002.
 
