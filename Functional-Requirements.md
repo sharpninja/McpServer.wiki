@@ -1,5 +1,9 @@
 # Functional Requirements (MCP Server)
 
+## [] []
+
+Placeholder requirement backfilled for TODO link [].
+
 ## FR-01 FR-01
 
 Placeholder requirement backfilled by DB-FK-001.
@@ -262,9 +266,7 @@ Agents must follow a session continuity protocol: at session start, read the mar
 
 ## FR-MCP-039 MCP Context Indexing for New Projects
 
-All source files from `McpServer.Cqrs`, `McpServer.Cqrs.Mvvm`, `McpServer.UI.Core`, and `McpServer.Director` shall be indexed into the MCP context store for semantic search. The marker prompt lists these projects in the Available Capabilities section.
-
-**Covered by:** `Program.cs` / `McpStdioHost` `PostConfigure<IngestionOptions>` allowlist merge, `appsettings.yaml` `Mcp:RepoAllowlist`, `templates/prompt-templates.yaml` (default-marker-prompt)
+Repo-local source files from McpServer.Cqrs and McpServer.Cqrs.Mvvm shall be indexed into the MCP context store for semantic search. McpServer.UI.Core and McpServer.Director have moved to the separate McpServerManager repository and must not be advertised as indexed capabilities in this repository marker.
 
 ## FR-MCP-040 Requirements Document CRUD Management
 
@@ -781,13 +783,174 @@ The system SHALL allow GitHub-backed TODO and issue operations to run under serv
 
 The Codex MCP plugin wrapper SHALL return successful workflow responses promptly or fail within a caller-controlled bounded timeout with actionable diagnostics instead of forcing raw REST fallback.
 
+## FR-MCP-118 Keyserver trust service
+
+McpServer SHALL provide keyserver trust services that register trusted parties, manage public key metadata, sign transaction manifests, verify signed manifests, reject invalid or replayed manifests, preserve historical signing descriptors for verification, and persist audit evidence without exposing private key material.
+**Acceptance Criteria:**
+- [x] Publisher, subscriber, arbiter, and future model parties can be provisioned with party ID, role, active signing key ID, active encryption key ID, status, created/updated UTC, and audit metadata.
+- [x] Manifest signing binds transaction ID, turn ID, publisher party, subscriber party, key IDs, sequence, nonce, issued UTC, expiry UTC, algorithms, diffgram SHA-256, and encrypted body SHA-256.
+- [x] Manifest verification succeeds for an unchanged canonical payload and valid keyserver signature and rejects unknown parties, disabled parties, unknown keys, disabled keys, expired manifests, replayed nonces, stale sequences, malformed signatures, and hash mismatches with deterministic reason codes.
+- [x] Keyserver signing never returns, serializes, or logs private key material; external signing private PEM can be provisioned from file-backed startup configuration.
+- [x] Key rotation supports a new active signing key while retaining old public descriptors for historic verification; full lifecycle automation beyond file-backed startup provisioning is deferred and explicit future scope.
+
+## FR-MCP-119 Subscriber diffgram commit service
+
+McpServer SHALL provide subscriber services that verify keyserver-signed manifests, decrypt intended diffgrams, validate encrypted and plaintext hashes, durably commit accepted diffgrams, expose abort/status flows, and reject invalid or conflicting commits.
+**Acceptance Criteria:**
+- [x] Subscriber accepts a commit only when manifest verification succeeds against keyserver trust and the protected payload is addressed to the subscriber party/key ID.
+- [x] Subscriber validates encrypted body SHA-256 before decrypt and plaintext diffgram SHA-256 after decrypt.
+- [x] First valid commit persists transaction ID, diffgram ID, manifest hash, sequence, status, committed UTC, reason details, and audit metadata durably.
+- [x] Duplicate commit with identical transaction/diffgram/hash is idempotent and returns committed; duplicate commit with mismatched payload, manifest, hash, or sequence is rejected as conflict.
+- [x] Abort records aborted status, refuses later commit, and status exposes pending, committed, rejected, aborted, and reason details without exposing secrets.
+- [x] Subscriber encryption private key rings decrypt old and rotated protected envelopes and bind separate-host configuration to the configured subscriber key material.
+
+## FR-MCP-120 MCP Server transaction gating
+
+McpServer SHALL gate first-party mutating user-turn paths behind transaction manifest signing and subscriber commit confirmation before returning committed success, or fail closed before uncompensated side effects when a safe compensation boundary is not yet available.
+**Acceptance Criteria:**
+- [x] Federation adapter apply, memory add/update/delete, TODO create/update/delete/move, repository write, prompt-template mutations, TODO execution state/plan mutations, requirements repository/export writes, session-log writes, tool registry mutations, voice/external interactive mutations, agent-pool lifecycle mutations, GraphRAG mutations, GitHub external side-effect mutations, context rebuild/website/sync mutations, and federation control-plane mutations either route through compensation-capable coordinator gates or fail closed while required transactions are active.
+- [x] Memory add rollback restores or preserves the created memory record, clears soft-delete metadata when exact EF restoration is available, and same-ID retry conflicts after rollback.
+- [x] Server-side TODO compensation captures update/delete/move restore points under the provider write lock, deletes uncommitted local create rows, restores source snapshots on move rollback, and rejects ISSUE-backed TODO mutation while GitHub side-effect compensation remains future scope.
+- [x] Session-log rollback restores or preserves add-style created session records and restores captured full session graphs for replace/delete inside an explicit database transaction.
+- [x] Generic REPL client passthrough blocks unsafe protected namespaces and unclassified client namespaces while required transaction gating is active, while explicitly service-gated namespaces remain routed to server-side gates.
+- [x] Complete provider-level isolation across delayed subscriber rejection and bucket/GitHub whole-orchestration compensation remain documented future enhancements, not committed-success claims for this slice.
+
+## FR-MCP-121 Degraded mode and rollback
+
+McpServer SHALL enter explicit degraded mode when transaction dependencies are unavailable or commit cannot complete, allow only safe reads or explicitly fail-closed operations, and preserve audit records through rollback.
+**Acceptance Criteria:**
+- [x] Coordinator status exposes enabled/degraded state, last reason, message, and transaction dependency health.
+- [x] Required transaction gates reject mutation before side effects when the coordinator is degraded or required transaction dependencies cannot sign or commit.
+- [x] Commit failure invokes available rollback compensation and reports rollback success or rollback failure without deleting audit evidence.
+- [x] Durable pending commit handoffs are canceled after successful rollback compensation or commit timeout settlement.
+- [x] Runtime/control-plane endpoints without complete remote compensation fail closed or remain explicitly deferred until future compensation slices.
+
+## FR-MCP-122 Byrd v4 execution control
+
+The transactional diffgram implementation SHALL follow Byrd Development Process v4 with requirements-first, failing-test-first, mocks-first, refactor, explicit validation, and zero-failure zero-skip validation gates for each executed scope.
+**Acceptance Criteria:**
+- [x] The plan records FR/TR/TEST identifiers and mappings before implementation closeout.
+- [x] Each implementation slice names focused tests and validates zero failures and zero skips for the executed scope.
+- [x] Deferred work is tracked as TODO/requirements state instead of skipped test placeholders.
+- [x] Final closeout validation includes focused transaction tests, full affected unit suites, traceability validation, and solution build evidence.
+
+## FR-MCP-123 Quad-model future scaffolding
+
+The transaction foundation SHALL preserve the imported quad-model architecture while keeping Curiosity execution, AoT reconciliation execution, quad-model orchestration, and weight-update execution disabled by default until later requirements authorize them.
+**Acceptance Criteria:**
+- [x] Imported diagrams retain stable IDs and future branch annotations for Curiosity, AoT reconciliation, weight redistribution, and quad orchestration.
+- [x] Current production code implements transaction security and mutation gating only; direct model execution and weight-update execution remain disabled/deferred.
+- [x] Deferred future scope is explicitly documented in the plan, mutation audit, design rounds, TEST-MCP-163, and TEST-MCP-170.
+
+## FR-MCP-124 Imported document and diagram preservation
+
+The imported Quad-Model transactional diffgram document SHALL be preserved as local project-contract artifacts, including its diagrams, branch IDs, source references, and implementation-scope annotations.
+**Acceptance Criteria:**
+- [x] All six imported Mermaid diagram IDs are present in `docs/Project/Quad-Model-Transactional-Diffgram-Plan.md`.
+- [x] Each imported diagram section includes a Mermaid block, imported source-section reference, and repository annotations.
+- [x] Diagram-derived implemented and deferred branches map to TEST-MCP-165 through TEST-MCP-173.
+
+## FR-MCP-125 Federation and compatibility preservation
+
+The transactional diffgram implementation SHALL remain additive to existing federation behavior and SHALL preserve existing HMAC federation envelope compatibility while adding transaction-specific trust boundaries.
+**Acceptance Criteria:**
+- [x] Federation HMAC envelopes remain separate from transaction manifest signing and protected diffgram encryption.
+- [x] Global federation mutation-adapter apply paths are transaction-gated through the coordinator.
+- [x] Federation control-plane mutations fail closed while required transaction gating is active until full compensation is designed.
+- [x] Existing proxy/federation compatibility expectations remain documented separately from transaction crypto.
+
+## FR-MCP-126 aiUnit plan review
+
+The transaction plan SHALL include a test-only aiUnit plan review gate that fails on critical or high findings and records run-log evidence before closeout.
+**Acceptance Criteria:**
+- [x] `tests/McpServer.PlanReview.Tests` validates aiUnit plan-review run-log evidence for PLAN-TURNTRANSACTIONS-001.
+- [x] The gate fails when run-log findings contain critical or high severity findings.
+- [x] The run-log artifact records prompt scope, provider/model metadata, findings status, and reviewed scope.
+- [x] Explicit future-disabled work is treated as non-blocking only when it does not hide a safety, correctness, or validation gap.
+
+## FR-MCP-127 Diagram-derived implementation tests
+
+In-scope branches from imported activity and sequence diagrams SHALL have implementation-test coverage or an explicit deferred requirement before related code is written.
+**Acceptance Criteria:**
+- [x] SD-DIFFGRAM-001 valid, invalid, signing, verification, encryption, and hash branches are covered by keyserver/subscriber/client/integration tests.
+- [x] AD-TXN-001 commit, subscriber unavailable, degraded, rollback, timeout, and audit branches are covered by coordinator, pub-sub, federation, and mutation-gating tests.
+- [x] Deferred diagram branches for Curiosity, AoT, weight redistribution, and full quad execution are explicitly documented as disabled future scope.
+- [x] TEST-MCP-165 through TEST-MCP-173 preserve diagram IDs, branch IDs, design mappings, and traceability closeout evidence.
+
+## FR-MCP-128 Two-round architecture and design review
+
+The implementation SHALL include two architecture/design rounds before closeout: a first architecture round defining boundaries, ownership, trust, storage, threat model, and gap analysis, and a second implementable design round defining DTOs, entities, options, interfaces, endpoint contracts, reason codes, audit payloads, XMLDoc obligations, and test mappings.
+**Acceptance Criteria:**
+- [x] `TurnTransactions-Architecture-Round1.md` captures component boundaries, trust model, storage boundaries, rollback/audit rules, threat model, and gap analysis.
+- [x] `TurnTransactions-Design-Round2.md` captures implementable DTOs, entities, options, interfaces, endpoint contracts, reason codes, canonicalization, audit payloads, XMLDoc obligations, and TEST-MCP-158 through TEST-MCP-173 mappings.
+- [x] `TurnTransactions-Mutation-Endpoint-Audit.md` captures current gated, fail-closed, and explicitly deferred mutation surfaces.
+- [x] Requirements matrix and FR/TR mapping rows link FR-MCP-118 through FR-MCP-128 to transaction TR and TEST records.
+
+## FR-MCP-129 Durable external brain-slot registry and live invocation
+
+The MCP runtime SHALL provide durable workspace-scoped external brain-slot definitions for LeftHemisphere, RightHemisphere, CuriosityEngine, and ArbiterOfTruth, including CRUD, readiness status projection, and individually gated live model invocation.
+**Acceptance Criteria:**
+- [x] Brain-slot definitions are durable CRUD records scoped by workspace and role.
+- [x] Exactly one enabled slot per workspace and role is allowed; enabling a replacement requires replaceExisting=true and writes an audit entry.
+- [x] A workspace is quad-ready only when all four roles have enabled slots with valid provider, model, endpoint policy, credential reference, and trusted party mapping.
+- [x] CRUD stores and returns credentialReference only; raw API keys are never persisted or returned.
+- [x] REST, client, and STDIO/MCP surfaces expose list/get/upsert/delete/enable/disable/status/invoke parity.
+- [x] Invocation is rejected unless brain-slot execution is enabled, the slot is enabled, endpoint policy passes, credentials resolve, and required turn transactions are enabled.
+- [x] No implicit fallback model is used; fallback behavior remains fail-closed with structured reason codes unless a configured slot is invoked and committed.
+
+## FR-MCP-130 Transaction-gated Curiosity external result admission
+
+The CuriosityEngine slot MAY request GraphRAG or context admission for external model output only after the related brain-slot invocation transaction commits successfully through the subscriber path.
+**Acceptance Criteria:**
+- [x] No model output is returned to the caller until the subscriber commit succeeds.
+- [x] If commit fails, times out, or degrades, output is discarded from the response and is not injected into cache or GraphRAG.
+- [x] Only CuriosityEngine may request GraphRAG/context admission.
+- [x] Left, Right, and Arbiter invocations may return committed results but never mutate cache or GraphRAG.
+- [x] Curiosity admission records the committed transaction and admission metadata for audit.
+
+## FR-MCP-131 Quad containment and authorization boundary
+
+The MCP runtime SHALL keep Quad-Brain branches fail-closed unless explicit branch requirements authorize them. FR-MCP-134 and FR-MCP-135 now authorize AoT reconciliation execution, durable weight updates, and full Quad-Brain orchestration; unauthorized cache mutation and implicit fallback remain contained.
+**Acceptance Criteria:**
+- [x] AoT reconciliation execution is authorized only through the transaction-gated ArbiterOfTruth slot path.
+- [x] Weight update execution is authorized only through the safety-gated, transaction-coordinated weight update path.
+- [x] Full automatic quad orchestration is authorized only when the workspace is quad-ready and all role outputs commit successfully.
+- [x] Individual brain-slot invocation authorization still does not authorize non-Curiosity GraphRAG/cache mutation or implicit fallback model behavior.
+
+## FR-MCP-134 Full Quad-Brain orchestration and AoT reconciliation
+
+The MCP runtime SHALL execute the full four-role Quad-Brain decision loop when the workspace is quad-ready, including LeftHemisphere, RightHemisphere, CuriosityEngine, and ArbiterOfTruth invocation, transaction-gated AoT reconciliation, committed final output return, and fail-closed rejection when any required slot, transaction, endpoint, credential, or party gate is unavailable.
+**Acceptance Criteria:**
+- [x] Orchestration rejects before provider calls unless all four roles have exactly one enabled, valid, trusted, transaction-ready slot.
+- [x] LeftHemisphere, RightHemisphere, and CuriosityEngine outputs are collected through existing transaction-gated slot invocation before ArbiterOfTruth reconciliation runs.
+- [x] AoT reconciliation returns the final committed decision only after subscriber commit; failed or degraded commits discard model output from the caller response.
+- [x] No implicit fallback model is used; fallback remains explicit fail-closed unless a configured slot is invoked and committed.
+
+## FR-MCP-135 Quad-Brain weight update controls
+
+The MCP runtime SHALL support durable, audited Quad-Brain role weight updates with AoT approval, admin approval, explicit safety-gate acknowledgement, version checks, before/after snapshots, and rollback metadata, while rejecting unsafe or stale updates without mutating slot state.
+**Acceptance Criteria:**
+- [x] Weight updates require AoT approval, admin approval, safety gates passed, and a non-empty reason before slot weights change.
+- [x] Each accepted update increments slot weight versions and records previous and new values in DataAuditLogs.
+- [x] Stale expected versions, missing roles, disabled slots, invalid weights, or missing approvals return structured fail-closed reason codes.
+- [x] Full orchestration can apply an explicit approved weight update but never performs an implicit self-improvement update.
+
+## FR-MCP-136 ACID-coupled Microsoft Agent Framework agent definition
+
+The system SHALL expose an explicit ACID-compliant, tightly coupled hosted-agent definition for Microsoft Agent Framework hosts, extending the existing ChatClientAgent integration while requiring authenticated workspace binding, serialized tool invocation, durable audit/session-log boundaries, and fail-closed tool exposure.
+**Acceptance Criteria:**
+- [x] The ACID profile has stable public metadata including id, name, source type, consistency model, coupling mode, and Microsoft Agent Framework extension type.
+- [x] The ACID profile requires authentication, workspace scoping, session-turn boundaries, durable audit, transaction-required mutation policy, and serialized model tool invocation.
+- [x] Generic passthrough, shell, desktop, repository-write, TODO-mutation, and GraphRAG-mutation tools are not exposed by default in the ACID profile.
+- [x] Default hosted-agent registration remains backward compatible when the ACID profile is not selected.
+
 ## FR-MCP-AGENT-PARITY-001 FR-MCP-AGENT-PARITY-001
 
-Placeholder requirement backfilled for TODO link FR-MCP-AGENT-PARITY-001.
+Legacy agent-parity functional TODO link retained for historical traceability. Status: superseded by concrete plugin/core parity requirements and matrix rows; no active implementation work is tracked under this stub.
 
 ## FR-MCP-AGENT-PARITY-002 FR-MCP-AGENT-PARITY-002
 
-Placeholder requirement backfilled for TODO link FR-MCP-AGENT-PARITY-002.
+Legacy agent-parity functional TODO link retained for historical traceability. Status: superseded by concrete plugin/core parity requirements and matrix rows; no active implementation work is tracked under this stub.
 
 ## FR-MCP-BATCH-001 Plugin requirement batch payload parsing
 
@@ -887,9 +1050,135 @@ The MCP Server SHALL federate Memory as a first-class mutable federation domain.
 
 All MCP server plugins SHALL accept valid YAML and JSON records arrays for requirement batch operations without schema-validation rejection.
 
+## FR-MCP-PLUGINCORE-001 Canonical plugin core with sync and checksum guard
+
+A single canonical plugin core SHALL be distributed into plugin repos by a sync tool that writes a per-file sha256 manifest, and a checksum guard SHALL fail CI when a synced file is edited locally.
+
+## FR-MCP-PLUGINCORE-002 No-duplication CI guard for plugin lib files
+
+Plugin CI SHALL fail when a lib file is neither covered by the core manifest nor declared as plugin residual.
+
+## FR-MCP-PLUGINCORE-003 Persistent REPL daemon
+
+A persistent REPL daemon SHALL serve many requests from one long-lived repl child over NDJSON framing, with auto-start, crash-restart, and spawn-per-call fallback.
+
 ## FR-MCP-PLUGIN-SKILLS-001 Package workflow closeout skills across McpServer plugins
 
 All McpServer plugin distributions expose sync-logs, commit-sync, and wrap-up as packaged skills so agents can synchronize logs, commit/push interrupted work, and close out MCP-backed work consistently across plugin families.
+
+## FR-MCP-QBAGENT-001 QBAgent marker-driven QuadBrain-only bootstrap
+
+QBAgent SHALL communicate exclusively with the MCP Server QuadBrain service. On startup it SHALL read the marker file (AGENTS-README-FIRST.yaml) in its start directory and use that marker's apiKey and baseUrl to reach the QuadBrain service - with no other endpoints and no fallback. If no marker file is present in the start directory, QBAgent SHALL exit gracefully without error spew and without contacting any endpoint.
+**Acceptance Criteria:**
+- [x] A valid marker binds baseUrl and apiKey from the marker and applies the QBAgent profile.
+- [x] A marker missing apiKey or with a non-absolute baseUrl is rejected as invalid.
+- [x] With no marker present QBAgent exits gracefully with exit code 0 and contacts no endpoint.
+- [x] An interactive run loop routes each prompt through the bound runtime, handles blank lines and exit commands, stops at end of input, and reports runner failures without aborting.
+
+## FR-MCP-QBEXEC-001 QuadBrain server-side MCP-tool execution with AoT transaction interception
+
+QuadBrain SHALL execute MCP-internal tools (those exposed by McpServer itself - session, TODO, requirements, repo, graphrag, etc.) directly server-side during orchestration rather than emitting them to the agent, which improves performance and removes dependence on model behavior. Tools OUTSIDE McpServer SHALL be emitted as OpenAI tool_calls for QBAgent to execute. QuadBrain orchestration SHALL perform session logging. When role models elect MCP-internal mutating tools (TODO and Requirements add/update), the Arbiter-of-Truth SHALL intercept the call and gate it through the turn transaction coordinator; on commit it executes the tool in McpServer and strips that tool_call from the chat-completion response before returning to QBAgent.
+**Acceptance Criteria:**
+- [x] Tools are classified MCP-internal (mcp_ prefix) versus external.
+- [x] The interceptor executes internal tools server-side and strips them; only external calls are emitted to the agent as tool commands.
+- [x] Internal tool failures and unhandled internal tools are surfaced to the agent as a note and earmarked as Session Log failures, never as tool commands.
+- [ ] A concrete executor routes TODO and Requirements mutations through the transaction-gated services so the AoT commit applies them server-side.
+- [ ] QuadBrain orchestration performs the Session Log write for the turn including internal-tool failure entries.
+
+## FR-MCP-QBEXEC-002 Concrete QuadBrain internal-tool executor
+
+QuadBrain SHALL provide a concrete IQuadBrainInternalToolExecutor (replacing the default NoopInternalToolExecutor) that routes MCP-internal tool calls - mcp_todo_*, mcp_requirements_*, mcp_repo_write, mcp_repo_edit, and mutating mcp_git - through the existing transaction-gated services (TransactionGatedTodoMutationService, the transaction-gated requirements document service, and TransactionGatedRepoFileService) so each mutation commits through the turn transaction coordinator, and maps each result to InternalToolExecutionOutcome.Ok/Fail/Unhandled.
+**Acceptance Criteria:**
+- [ ] mcp_todo_update / mcp_todo_create / mcp_todo_delete route through ITransactionGatedTodoMutationService and commit via the coordinator.
+- [ ] mcp_requirements_* mutations route through the transaction-gated requirements document service.
+- [ ] mcp_repo_write and mcp_repo_edit route through TransactionGatedRepoFileService with snapshot rollback on transaction reject.
+- [ ] An unknown mcp_ tool returns InternalToolExecutionOutcome.Unhandled (left for the agent), and the executor replaces NoopInternalToolExecutor in DI.
+
+## FR-MCP-QBEXEC-003 Full-fidelity inter-brain session logging
+
+QuadBrain SHALL log all interaction between the brains in full. Every brain-slot invocation (LeftHemisphere, RightHemisphere, CuriosityEngine, ArbiterOfTruth) and the AoT reconciliation SHALL write its full prompt and full output text to the session log, correlated by the turn's TurnId, in addition to the existing durable hashed audit row (BrainSlotInvocationEntity). Internal-tool execution outcomes and internal-tool failure notes SHALL also be recorded to the session log. Secrets SHALL be redacted. This is a primary reason the model runs inside the MCP Server.
+**Acceptance Criteria:**
+- [ ] Each brain-slot invocation writes full prompt + full output text to the session log (not only SHA-256 hashes), under the correct TurnId.
+- [ ] AoT reconciliation input and output are logged in full to the session log.
+- [ ] Internal-tool executed and failed outcomes (interception Executed/Failed) are recorded to the session log as the turn proceeds.
+- [ ] Secret values (api keys, bearer tokens) are redacted before logging; the existing hashed BrainSlotInvocationEntity audit row is retained as the durable index.
+
+## FR-MCP-QBOPENAI-001 QuadBrain OpenAI-compatible chat-completions endpoint
+
+QuadBrain SHALL expose an inbound OpenAI-compatible chat-completions endpoint (chat/completions shape) backed by QuadBrain orchestration, accepting standard OpenAI chat messages and tool/function definitions and returning OpenAI-shaped completions - including assistant tool_calls when the model elects to invoke a tool - so any OpenAI-compatible client, including QBAgent, can use QuadBrain as a drop-in model. QBAgent (FR-MCP-QBAGENT-001) consumes this endpoint as its IChatClient and executes the emitted tool calls via the Microsoft Agent Framework loop; the ACID tightly-coupled profile is NOT required for QBAgent.
+**Acceptance Criteria:**
+- [x] An inbound OpenAI chat request maps the role-tagged transcript onto QuadBrain orchestration and returns the Arbiter output as the assistant message.
+- [x] Tool definitions in the request flow through and the response emits assistant tool_calls when QuadBrain elects to call a tool.
+- [x] Bearer-auth (Authorization Bearer with X-Api-Key fallback) is validated via WorkspaceTokenService; invalid or missing yields 401.
+- [x] QBAgent wires a standard OpenAI IChatClient to the v1 endpoint and runs the Agent Framework tool loop with action tools under the non-ACID profile.
+
+## FR-MCP-QBSKILLS-001 Agent Skills registry and progressive disclosure
+
+QBAgent provides an agentskills.io-compatible skill registry/loader. Discovery loads only each skill name+description; Activation loads the full SKILL.md on demand; Execution follows the instructions using the baseline tools. SKILL.md frontmatter requires name and description (optional license/version/allowed-tools).
+**Acceptance Criteria:**
+- [ ] Discovery returns only name+description for every available skill; load returns the full SKILL.md body.
+- [ ] A SKILL.md missing name or description is rejected by the manifest parser.
+
+## FR-MCP-QBSKILLS-002 Skill tool (list_skills / load_skill)
+
+QBAgent exposes external tools list_skills and load_skill(name) so the model can discover and activate skills at runtime under progressive disclosure.
+**Acceptance Criteria:**
+- [ ] list_skills returns the discovery list; load_skill returns the named skill body.
+
+## FR-MCP-QBSKILLS-003 Vendor dotnet/skills and author workspace skills
+
+The repo vendors dotnet/skills (agentskills.io) and authors workspace skills in SKILL.md format: byrd-tdd-process, mcp-session-logging, mcp-todo, mcp-requirements-traceability, and usage skills for the git/bash/edit tools. Discovery scans both vendored and workspace skill roots.
+**Acceptance Criteria:**
+- [ ] Discovery includes both vendored dotnet/skills and authored workspace skills.
+- [ ] Authored workspace SKILL.md files pass frontmatter validation.
+
+## FR-MCP-QBTOOLS-001 QBAgent external file tools
+
+QBAgent exposes agent-side external tools read_file, write_file, edit_file, and list_files that operate on the workspace through the MCP client (server RepoFileService), so the server path-traversal/reparse/allowlist safety governs all file access from both planes.
+**Acceptance Criteria:**
+- [ ] read_file/write_file/edit_file/list_files are registered as non-mcp_ external AITools and execute in the QBAgent loop.
+- [ ] All four route through the MCP client to the server RepoFileService; path traversal and out-of-root access are rejected server-side.
+
+## FR-MCP-QBTOOLS-002 QBAgent run_powershell tool
+
+QBAgent exposes a run_powershell external tool backed by the in-process HostedPowerShellSessionManager runspace, returning output/error/exit streams.
+**Acceptance Criteria:**
+- [ ] run_powershell executes a command in a hosted runspace and returns captured output and error streams.
+
+## FR-MCP-QBTOOLS-003 QBAgent run_bash tool (optional Git Bash)
+
+QBAgent exposes an optional run_bash external tool that resolves bash.exe (Git for Windows) from PATH via ProcessRunner; when bash is unavailable it returns a structured unavailable result rather than failing the agent. PowerShell remains primary.
+**Acceptance Criteria:**
+- [ ] When bash.exe is present, run_bash executes a command and returns stdout/stderr/exit code.
+- [ ] When bash.exe is absent, run_bash returns available=false without throwing.
+
+## FR-MCP-QBTOOLS-004 QBAgent git tool (full, push to origin)
+
+QBAgent exposes a git external tool supporting status, diff, log, branch, add, commit, checkout, push, and reset via ProcessRunner. Push targets the existing Azure DevOps origin remote only; arbitrary remotes/refspecs from the model are rejected. Mutating git on the internal plane is transaction-gated.
+**Acceptance Criteria:**
+- [ ] Read subcommands (status/diff/log/branch) run against the workspace repo and return output.
+- [ ] add/commit/checkout/reset/push are supported; push targets origin only and never a non-origin remote.
+- [ ] Unknown subcommands are rejected.
+
+## FR-MCP-QBTOOLS-005 Server-side mcp_repo_edit, mcp_bash, mcp_git tools
+
+The MCP tool adapter exposes server-side mcp_repo_edit, mcp_bash, and mcp_git tools (mcp_ prefix) executed server-side by QuadBrain via the internal-tool executor; mutating variants are transaction-gated. One core implementation per capability is shared with the agent-side external tools.
+**Acceptance Criteria:**
+- [ ] mcp_repo_edit/mcp_bash/mcp_git are present in the adapter tool surface with mcp_ prefix.
+- [ ] Mutating mcp_ tools are gated through the turn transaction coordinator and share the single core capability with the external plane.
+
+## FR-MCP-QBTOOLS-006 RepoFileService targeted edit
+
+IRepoFileService gains EditAsync(relativePath, oldString, newString, expectedOccurrences?) performing a targeted string replacement with the same path-safety, audit, and change-event behavior as Write; ambiguous or missing matches fail; transactional compensation reuses the snapshot/restore path.
+**Acceptance Criteria:**
+- [ ] A unique oldString is replaced; a missing oldString fails; an ambiguous match fails unless replaceAll/expectedOccurrences is set.
+- [ ] Transaction-gated EditAsync rolls back to the original content when the transaction is rejected.
+
+## FR-MCP-QBTOOLS-007 QBAgent registers full tool and skill surface
+
+QBAgent registers the full external tool set (file/powershell/bash/git) plus the skill tools on every run via baseOptions.ChatOptions.Tools, and injects the skill discovery list into the system prompt.
+**Acceptance Criteria:**
+- [ ] Every QBAgent run exposes the external tool set and the skill tools to the Agent Framework loop.
 
 ## FR-MCP-REPL-001 YAML Protocol STDIO REPL Host
 
@@ -952,6 +1241,10 @@ All REPL functional requirements (FR-MCP-REPL-001 through FR-MCP-REPL-005) are c
 
 ---
 
+## FR-MCP-REPL-006 Deprecate workflow.* REPL namespaces in favor of client.* passthrough
+
+The REPL SHALL mark every workflow.* response deprecated and route workflow.sessionlog lifecycle verbs with explicit identifiers statelessly through the SessionLog client.
+
 ## FR-MCP-REPL-007 REPL Credential Discovery Diagnostics
 
 `mcpserver-repl --agent-stdio` shall expose `--workspace-path` and `--marker-file` CLI overrides for credential resolution. When marker discovery fails, the diagnostic message shall enumerate every directory searched and distinguish "marker not found" from "marker signature mismatch". The diagnostic is forwarded into the `McpServerClient` and appended to the "Authentication required" exception so callers see the root cause rather than the generic message.
@@ -988,6 +1281,15 @@ Every MCP server plugin that accepts caller-supplied requirement acceptanceCrite
 - [x] If a caller supplies acceptanceCriteria and a successful mutation response explicitly returns acceptanceCriteria empty, the plugin reports requirements_acceptance_criteria_not_captured instead of success. (evidence: Direct sourced shell assertions and focused Jest tests exercise the explicit empty-response case.)
 - [x] Requirement create/update calls without acceptanceCriteria continue to work without injecting an empty criteria list. (evidence: Shell no-AC create assertions passed and existing TypeScript focused tests remain green.)
 
+## FR-MCP-SUBLOG-001 Subscriber high-performance message logging
+
+The transaction subscriber SHALL log every received transaction message (commit and abort outcomes) to a high-performance log store (Parseable) when configured, capturing transaction id, event, reason, status, manifest and encrypted-body hashes, diffgram id, and party ids; logging is best-effort and SHALL never block or fail the commit path on sink errors.
+**Acceptance Criteria:**
+- [x] A pluggable ISubscriberMessageLog seam exists with a no-op default and a Parseable HTTP sink.
+- [x] The Parseable sink POSTs a flat JSON batch to the ingest endpoint with the X-P-Stream header and basic auth.
+- [x] The subscriber emits one message-log entry per received message at the audit chokepoint, independent of the durable audit gate.
+- [x] Sink transport errors are swallowed and never break the transaction.
+
 ## FR-SUPPORT-010 MCP Context Unification
 
 Local MCP server providing context retrieval, TODO management, repository access, session logging, and ingestion capabilities for AI agent integration.
@@ -1011,6 +1313,14 @@ Session log POST shall return RFC 7807 ProblemDetails on body-binding or validat
 Session log REST shall expose `GET /mcpserver/sessionlog/{agent}/{sessionId}` (single-record fetch under tenancy) and `POST /mcpserver/sessionlog/{agent}/{sessionId}/turn` (turn-append by RequestId). Unsupported verbs on either route return 405 Method Not Allowed with an `Allow` header.
 
 **Covered by:** `SessionLogController.GetByIdAsync`, `SessionLogController.UpsertTurnAsync`, `SessionLogService.GetAsync`, `SessionLogService.UpsertTurnAsync`
+
+## FR-SUPPORT-010E Stateless session lifecycle endpoints
+
+The session-log API SHALL expose stateless open/begin/complete/fail lifecycle operations keyed by (agent, sessionId, requestId) requiring no in-process active-session state.
+
+## FR-SUPPORT-010F Additive partial session-log submits
+
+Whole-session submit SHALL merge additively: omitted session and turn fields never overwrite previously persisted values.
 
 ## FR-TEST-002 FR-TEST-002
 

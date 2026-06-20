@@ -422,7 +422,7 @@ Given audited copilot decoration, when invoke and streaming operations execute, 
 
 ### TEST-MCP-087
 
-Given ingestion options without the required new-project allowlist patterns, when host configuration post-processing runs, then `src/McpServer.Cqrs`, `src/McpServer.Cqrs.Mvvm`, `src/McpServer.UI.Core`, and `src/McpServer.Director` glob patterns are enforced; marker prompt output includes the Available Capabilities section for these projects.
+Given ingestion options and marker prompt generation for this repository, when host configuration post-processing runs, then repo-local src/McpServer.Cqrs and src/McpServer.Cqrs.Mvvm glob patterns are enforced, and marker output includes the Available Capabilities section without McpServer.UI.Core or McpServer.Director entries.
 
 
 ### TEST-MCP-088
@@ -806,6 +806,245 @@ Verify GitHubCliService passes command-scoped safe.directory environment variabl
 Verify the PowerShell wrapper returns a non-zero result with a timeout diagnostic when a plugin helper command hangs beyond TimeoutSeconds, while normal helper wrapper tests still pass.
 
 
+### TEST-MCP-158
+
+Keyserver trust and audit tests SHALL verify party registration, manifest signing, manifest verification, replay nonce rejection, stale sequence rejection, expiry rejection, disabled/unknown party or key rejection, key rotation descriptor preservation, signed manifest trace lookup/reporting, and audit persistence.
+
+**Acceptance Criteria:**
+- [x] `TransactionSecurityControllerTests`, `TransactionSecurityClientTests`, `DurableTransactionSecurityStorageTests`, and `SeparateTransactionServiceIntegrationTests` cover keyserver trust and audit behavior with zero skipped tests in the executed scope.
+
+### TEST-MCP-159
+
+Subscriber commit and abort tests SHALL verify manifest trust, protected diffgram decrypt/hash validation, idempotent duplicate commit, conflict rejection, abort semantics, transaction status reporting, key-ring rotation, durable status, and concurrent commit/replay behavior.
+
+**Acceptance Criteria:**
+- [x] `TransactionSecurityControllerTests`, `DurableTransactionSecurityStorageTests`, `SeparateTransactionServiceIntegrationTests`, and subscriber-focused transaction tests cover accepted, rejected, pending, committed, and aborted status paths.
+
+### TEST-MCP-160
+
+Real keyserver/subscriber integration tests SHALL validate the separate keyserver and subscriber hosts without mocks, including valid commit, tampered manifest, stale sequence, encrypted-body mismatch, subscriber key-ring configuration, and file-backed key provisioning.
+
+**Acceptance Criteria:**
+- [x] `SeparateTransactionServiceIntegrationTests` and durable transaction-security integration coverage pass with zero failures and zero skips.
+
+### TEST-MCP-161
+
+MCP transaction gating tests SHALL verify coordinator commit/degraded paths, durable timeout rollback cancellation, pub-sub handoff/replay/retention, federation apply/control-plane gating, memory add/update/delete rollback, TODO CRUD rollback, repo/template/requirements/session/tool registry compensation, GraphRAG/GitHub/context/voice/agent-pool fail-closed gates, stdio routing, and generic client protected namespace policy.
+
+**Acceptance Criteria:**
+- [x] Focused and full Support.Mcp/Repl.Core test suites cover transaction gating and fail-closed behavior with zero skipped tests in the executed scope.
+
+### TEST-MCP-162
+
+Transaction traceability/import tests SHALL prove FR-MCP-118 through FR-MCP-128, transaction TR records, TEST-MCP-158 through TEST-MCP-173, and live TODO references resolve without placeholder transaction-plan entries.
+
+**Acceptance Criteria:**
+- [x] `TurnTransactionPlanArtifactTests.TransactionPlanRequirements_AreConcreteAndMapped` fails if transaction FR/TR/TEST records regress to placeholder backfills or lose matrix/mapping rows.
+
+### TEST-MCP-163
+
+Deferred-scope documentation tests SHALL prove remaining future autonomous Quad-Model branches, direct agent execution, desktop launch, tunnels, workspace/auth/server configuration, full remote/runtime compensation, complete delayed-rollback isolation, bucket/GitHub compensation, quarantine/fine-tuning automation, implicit fallback behavior, and full key-rotation lifecycle automation remain explicit future work rather than silently reported as complete.
+
+**Acceptance Criteria:**
+- [x] TurnTransactionPlanArtifactTests.PlanArtifacts_PreserveDeferredScopeAndDesignRounds validates deferred scope and design artifacts while distinguishing authorized Quad-Brain branches from remaining future scope. (evidence: tests/McpServer.Support.Mcp.Tests/Documentation/TurnTransactionPlanArtifactTests.cs)
+
+### TEST-MCP-164
+
+aiUnit plan review tests SHALL validate committed aiUnit run-log evidence for PLAN-TURNTRANSACTIONS-001 and fail on critical/high findings.
+
+**Acceptance Criteria:**
+- [x] `PlanTransactionReviewTests` validates `artifacts/aiunit-plan-review/aiunit-review-plan-20260612T060729.901Z.json`, reviewed scope, pass status, and absence of critical/high findings.
+
+### TEST-MCP-165
+
+Imported diagram preservation tests SHALL validate all six imported Mermaid diagrams, stable IDs, imported source references, and repo annotations.
+
+**Acceptance Criteria:**
+- [x] `TurnTransactionPlanArtifactTests.ImportedPlan_PreservesAllSixMermaidDiagramIds` covers AD-TXN-001, AD-CURIOSITY-001, SD-DIFFGRAM-001, AD-AOT-001, AD-WEIGHT-001, and ARCH-QUAD-001.
+
+### TEST-MCP-166
+
+Keyserver manifest diagram tests SHALL derive coverage from SD-DIFFGRAM-001 signing, verification, invalid, and valid branches.
+
+**Acceptance Criteria:**
+- [x] Keyserver tests cover manifest sign/verify, hash validation, replay/sequence rejection, and signed manifest trace behavior.
+
+### TEST-MCP-167
+
+Subscriber diagram tests SHALL derive coverage from SD-DIFFGRAM-001 subscriber decrypt, hash, commit, reject, duplicate, abort, and status branches.
+
+**Acceptance Criteria:**
+- [x] Subscriber tests cover protected-envelope commit, old-key decrypt, rotated-key decrypt, abort, and status lifecycle behavior.
+
+### TEST-MCP-168
+
+End-to-end turn transaction diagram tests SHALL derive coverage from AD-TXN-001 commit, subscriber unavailable, degraded, and no-success-before-ack branches.
+
+**Acceptance Criteria:**
+- [x] Coordinator and transaction pub-sub tests cover signed manifest handoff, subscriber commit acknowledgement, timeout, degraded status, and durable replay.
+
+### TEST-MCP-169
+
+Degraded rollback reconciliation tests SHALL validate AD-TXN-001 and AD-AOT-001 in-scope rollback/audit behavior while requiring AoT execution to use the authorized ArbiterOfTruth transaction path.
+
+**Acceptance Criteria:**
+- [x] Transaction-gated services and pub-sub tests verify rollback compensation, rollback failure reporting, durable pending-commit cancellation, additive audit evidence, and authorized AoT transaction routing. (evidence: BrainSlotInvocationTransactionTests and TurnTransactionPlanArtifactTests)
+
+### TEST-MCP-170
+
+Quad scope enforcement tests SHALL prove Curiosity admission, weight updates, AoT execution, and quad orchestration execute only through FR-MCP-129 through FR-MCP-135 authorization gates, while unrelated autonomous branches remain fail-closed.
+
+**Acceptance Criteria:**
+- [x] Plan artifact tests validate the implemented/deferred split and reject stale claims that authorized AoT, weight update, or full orchestration branches remain disabled. (evidence: TurnTransactionPlanArtifactTests.PlanArtifacts_PreserveDeferredScopeAndDesignRounds)
+
+### TEST-MCP-171
+
+Quad architecture conformance tests SHALL validate ARCH-QUAD-001 component mapping, trust boundaries, authorized quad branches, and remaining future branches.
+
+**Acceptance Criteria:**
+- [x] Plan artifact tests validate architecture/design artifacts, repo component references, authorized branch routing, and remaining future branch documentation. (evidence: TurnTransactionPlanArtifactTests.PlanArtifacts_PreserveDeferredScopeAndDesignRounds)
+
+### TEST-MCP-172
+
+Architecture Round 1 conformance tests SHALL validate trust model, component boundaries, storage boundaries, threat model, rollback/audit decisions, and gap analysis.
+
+**Acceptance Criteria:**
+- [x] `TurnTransactions-Architecture-Round1.md` is covered by `TurnTransactionPlanArtifactTests`.
+
+### TEST-MCP-173
+
+Design Round 2 conformance tests SHALL validate DTOs, entities, options, interfaces, endpoint contracts, reason codes, audit payloads, XMLDoc obligations, and AC-to-test mapping.
+
+**Acceptance Criteria:**
+- [x] `TurnTransactions-Design-Round2.md`, `TurnTransactions-Mutation-Endpoint-Audit.md`, requirements docs, matrix, and mappings are covered by `TurnTransactionPlanArtifactTests`.
+
+### TEST-MCP-174
+
+Brain slot documentation and plan artifact coverage SHALL prove FR-MCP-129 through FR-MCP-135, TR-MCP-QUAD-001 through TR-MCP-QUAD-007, TEST-MCP-174 through TEST-MCP-185, diagram annotations, and the AD-CURIOSITY-001-BR-EXTERNAL, AD-AOT-001, AD-WEIGHT-001, and full quad orchestration implementation split are present.
+
+**Acceptance Criteria:**
+- [x] TurnTransactionPlanArtifactTests fails if brain-slot requirement IDs, diagram annotations, mapping rows, or matrix rows are missing. (evidence: TurnTransactionPlanArtifactTests)
+
+### TEST-MCP-175
+
+Brain slot durable registry coverage SHALL prove workspace-scoped CRUD, role validation, one enabled slot per workspace and role, replaceExisting replacement audit, soft delete/disable semantics, credentialReference-only persistence, status projection, and workspace isolation.
+
+**Acceptance Criteria:**
+- [x] BrainSlotRegistryServiceTests covers create, update, enable, disable, delete, replacement, audit, readiness, and workspace isolation. (evidence: BrainSlotRegistryServiceTests)
+
+### TEST-MCP-176
+
+Brain slot REST, client, and STDIO contract coverage SHALL prove list/get/upsert/delete/enable/disable/status/invoke/orchestrate/aot-reconcile/weight-update routes serialize the public DTOs correctly, hide raw credentials, enforce AgentManager policy behavior, and preserve workspace/auth propagation.
+
+**Acceptance Criteria:**
+- [x] BrainSlotsControllerTests, BrainSlotClientTests, BrainSlotContractArtifactTests, and plugin tests cover every public brain-slot operation. (evidence: BrainSlotsControllerTests; BrainSlotClientTests; BrainSlotContractArtifactTests; brain-slots.test.ts)
+
+### TEST-MCP-177
+
+Brain slot provider and credential coverage SHALL prove env:, config:, and file: credential references resolve without persistence or response leakage; OpenAI and OpenAI-compatible client creation validates endpoint policy; disallowed hosts, loopback without explicit allowance, timeout, and cancellation fail closed without live network dependency.
+
+**Acceptance Criteria:**
+- [x] BrainSlotCredentialResolverTests and fake invocation/provider tests never require live network credentials. (evidence: BrainSlotCredentialResolverTests and fake provider coverage)
+
+### TEST-MCP-178
+
+Brain slot transaction admission coverage SHALL prove execution is rejected unless brain-slot execution and required turn transactions are enabled, no output is returned before subscriber commit, commit failure/timeout/degradation discards output, and diffgrams contain slot metadata and hashes.
+
+**Acceptance Criteria:**
+- [x] BrainSlotInvocationTransactionTests covers disabled gates, failed commits, delayed commits, and committed output return. (evidence: BrainSlotInvocationTransactionTests)
+
+### TEST-MCP-179
+
+Curiosity admission coverage SHALL prove only CuriosityEngine can request GraphRAG/context admission, admission happens only after committed subscriber acknowledgement, failed commits do not inject model output into cache/GraphRAG, and Left/Right/Arbiter invocations never mutate cache.
+
+**Acceptance Criteria:**
+- [x] BrainSlotInvocationTransactionTests and BrainSlotContainmentTests cover committed Curiosity admission and rejected non-Curiosity admission. (evidence: BrainSlotInvocationTransactionTests; BrainSlotContainmentTests)
+
+### TEST-MCP-180
+
+Quad containment coverage SHALL prove AoT reconciliation execution, weight update execution, and full automatic quad orchestration are available only through explicit FR-MCP-134/FR-MCP-135 gates, while non-Curiosity GraphRAG mutation and implicit fallback model behavior remain fail-closed.
+
+**Acceptance Criteria:**
+- [x] QuadBrainOrchestrationServiceTests covers the authorized quad branches and BrainSlotContainmentTests covers the remaining cache-mutation boundary. (evidence: QuadBrainOrchestrationServiceTests; BrainSlotContainmentTests)
+
+### TEST-MCP-181
+
+Quad orchestration service coverage SHALL prove full Quad-Brain orchestration rejects non-ready workspaces, invokes roles through transaction-gated slots in the required order, and returns final committed AoT output with role transaction metadata.
+
+**Acceptance Criteria:**
+- [x] QuadBrainOrchestrationServiceTests covers ready and non-ready orchestration paths. (evidence: QuadBrainOrchestrationServiceTests)
+
+### TEST-MCP-182
+
+AoT reconciliation execution coverage SHALL prove AoT reconciliation executes through the ArbiterOfTruth slot, includes Left/Right/Curiosity evidence, returns committed output only after subscriber acknowledgement, and fails closed without fallback.
+
+**Acceptance Criteria:**
+- [x] QuadBrainOrchestrationServiceTests covers Arbiter invocation and committed final output. (evidence: QuadBrainOrchestrationServiceTests)
+
+### TEST-MCP-183
+
+Quad weight update coverage SHALL prove approved weight updates persist weights and versions with audits, while missing approvals, stale versions, invalid roles, disabled slots, and invalid weights are rejected without mutation.
+
+**Acceptance Criteria:**
+- [x] QuadBrainOrchestrationServiceTests covers approved persistence/audit and missing-approval rejection. (evidence: QuadBrainOrchestrationServiceTests)
+
+### TEST-MCP-184
+
+Quad public contract parity coverage SHALL prove REST, client, STDIO, and Node plugin surfaces expose orchestration, AoT reconciliation, and weight update contracts consistently.
+
+**Acceptance Criteria:**
+- [x] BrainSlotsControllerTests, BrainSlotClientTests, BrainSlotContractArtifactTests, and brain-slots.test.ts cover public parity. (evidence: BrainSlotsControllerTests; BrainSlotClientTests; BrainSlotContractArtifactTests; brain-slots.test.ts)
+
+### TEST-MCP-185
+
+Quad traceability closure coverage SHALL prove FR-MCP-134 through FR-MCP-135, TR-MCP-QUAD-005 through TR-MCP-QUAD-007, TEST-MCP-181 through TEST-MCP-185, and the imported diagrams no longer describe AoT, weight updates, or full quad orchestration as deferred once implemented.
+
+**Acceptance Criteria:**
+- [x] TurnTransactionPlanArtifactTests covers the implemented/deferred split and matrix rows. (evidence: TurnTransactionPlanArtifactTests)
+
+### TEST-MCP-186
+
+Tests SHALL verify the ACID tightly coupled Microsoft Agent Framework profile metadata, strict option defaults, filtered model-visible tools, serialized function invocation settings, DI compatibility, and backward compatibility for default hosted-agent registration.
+
+**Acceptance Criteria:**
+- [x] A red test fails until the ACID profile metadata and option defaults are implemented.
+- [x] A red test fails until ACID run options filter unsafe tools and preserve serialized function invocation.
+- [x] A regression test proves default non-ACID hosted-agent registration still exposes the existing tool surface.
+- [x] Executed ACID profile tests finish with zero failed and zero skipped tests.
+
+
+## TEST-MCP-ACID
+
+### TEST-MCP-ACID-001
+
+Baseline full ACID turn-transaction lifecycle with key server and subscriber mocked in-process and the coordinator as system under test; happy commit, mutation-abort+rollback, subscriber-unavailable degraded+rollback, and all published-message rejections.
+
+
+### TEST-MCP-ACID-002
+
+Same lifecycle commits with key server and subscriber as real spun-up WebApplicationFactory hosts torn down after the test; coordinator drives sign and commit over the HTTP transports.
+
+
+### TEST-MCP-ACID-003
+
+SignManifest success plus rejections - unknown party, unknown key, replay nonce, stale sequence.
+
+
+### TEST-MCP-ACID-004
+
+VerifyManifest valid plus rejections relying parties act on - signature mismatch, wrong subscriber.
+
+
+### TEST-MCP-ACID-005
+
+Commit, idempotent re-commit, and rejections - signature mismatch, encrypted-body mismatch, plaintext mismatch, stale sequence, wrong subscriber, decrypt-required failure. Subscriber validates the key server verification result.
+
+
+### TEST-MCP-ACID-006
+
+Committed, bypassed (disabled/non-mutating), aborted, rejected on key-server sign failure fail-closed before mutation, rejected on subscriber commit rejection with rollback, degraded on subscriber unavailable. Coordinator validates key server and subscriber results.
+
+
 
 ## TEST-MCP-BATCH
 
@@ -881,6 +1120,189 @@ Memory federation tests SHALL prove memory adapter diagnostics, /mcpserver/memor
 - [ ] Adapter tests prove delete soft-deletes and replayed delete is idempotent.
 - [ ] Adapter tests prove cross-workspace operations, invalid JSON, and invalid IDs conflict without mutation.
 - [ ] Federation operation tests prove signed memory envelopes apply, stale versions conflict without overwrite, and hub fanout can be applied by a recipient.
+
+
+## TEST-MCP-PLUGINCORE
+
+### TEST-MCP-PLUGINCORE-001
+
+bats: sync writes manifest+sha256; guard OK after sync; fails on edit; fails on deletion; manifest required; re-sync repairs.
+
+
+### TEST-MCP-PLUGINCORE-002
+
+core-guard job fails on a seeded undeclared lib file and passes when declared in PLUGIN-RESIDUAL.txt.
+
+
+### TEST-MCP-PLUGINCORE-003
+
+bats: daemon roundtrip with --- terminator; one child serves N sends; auto-restart after kill; concurrent sends; persistent wrapper threads JSON params and honors fallback.
+
+
+
+## TEST-MCP-QBAGENT
+
+### TEST-MCP-QBAGENT-001
+
+Marker present - QBAgent binds baseUrl/apiKey from the marker and reaches QuadBrain; only the QuadBrain route is exposed. Marker absent - QBAgent exits gracefully (defined exit, no endpoint contact, no unhandled exception).
+
+**Acceptance Criteria:**
+- [x] With a valid marker, QBAgent binds baseUrl/apiKey and applies the QBAgent profile. (evidence: QBAgentBootstrapperTests valid-marker cases.)
+- [x] With no marker, QBAgent exits gracefully (exit 0) contacting no endpoint. (evidence: QBAgentBootstrapperTests no-marker case + QBAgentRunLoopTests.)
+- [x] The chat client targets the QuadBrain /v1 endpoint derived from the marker base URL. (evidence: QBAgentChatClientFactoryTests BuildEndpoint/Create.)
+
+
+## TEST-MCP-QBAGENTINT
+
+### TEST-MCP-QBAGENTINT-001
+
+Integration tests for QBAgent sending a request to QuadBrain, receiving a response with or without tool actions, and executing the returned external tool calls via the Microsoft Agent Framework loop.
+
+**Acceptance Criteria:**
+- [x] QBAgent sends a prompt and receives a plain assistant response when no tool action is returned. (evidence: QBAgentSendingIntegrationTests.QBAgent_NoToolAction_ReturnsPlainResponse - real Agent Framework loop over OpenAI wire, 1 orchestration round, plain text returned.)
+- [x] When QuadBrain returns an external tool call, the Agent Framework loop executes the corresponding tool and continues the turn. (evidence: QBAgentSendingIntegrationTests.QBAgent_ExternalToolCall_AgentExecutesAndContinues - external apply_patch executed by FunctionInvokingChatClient, 2 rounds, final answer returned.)
+- [x] Internal tools are not executed by the agent (they were executed server-side); only external tool calls reach the agent. (evidence: QBAgentSendingIntegrationTests.QBAgent_InternalTool_ExecutedServerSide_NeverReachesAgent - mcp_todo_update ran in the internal executor and was stripped; agent invoked no tool, single round.)
+
+
+## TEST-MCP-QBEXEC
+
+### TEST-MCP-QBEXEC-001
+
+Classifier marks mcp_ tools internal; interceptor executes handled internal tools and strips them while keeping external and failed/unhandled internal; the OpenAI surface strips internal tool calls and emits only external ones (and emits none when all elected tools ran server-side).
+
+**Acceptance Criteria:**
+- [x] Tools are classified internal (mcp_ prefix) vs external. (evidence: QuadBrainToolInterceptionTests classifier cases.)
+- [x] Internal tools execute server-side and are stripped; only external calls are emitted. (evidence: QuadBrainToolInterceptionTests + endpoint test ChatCompletions_InternalToolExecuted_IsStripped.)
+- [x] Internal-tool failures surface as a note, never as a tool command. (evidence: endpoint test ChatCompletions_InternalToolFailure_BecomesNote.)
+
+### TEST-MCP-QBEXEC-002
+
+Unit tests asserting mcp_todo_update routes through ITransactionGatedTodoMutationService, mcp_repo_edit through TransactionGatedRepoFileService, mcp_git push via ProcessRunner targets origin, and an unknown mcp_ tool returns Unhandled.
+
+**Acceptance Criteria:**
+- [ ] todo/requirements/repo routes go through the transaction-gated services; unknown mcp_ returns Unhandled.
+
+### TEST-MCP-QBEXEC-003
+
+Unit tests asserting each brain invocation's full prompt+output is written to the session log under TurnId, AoT reconciliation is logged, and internal-tool executed/failed outcomes are recorded with secrets redacted.
+
+**Acceptance Criteria:**
+- [ ] Each brain invocation full prompt+output logged under TurnId; AoT logged; executed/failed outcomes recorded; secrets redacted.
+
+
+## TEST-MCP-QBINT
+
+### TEST-MCP-QBINT-001
+
+Integration tests over POST /v1/chat/completions through the real ASP.NET pipeline with orchestration and the internal-tool executor replaced by deterministic doubles.
+
+**Acceptance Criteria:**
+- [x] A request without a workspace token returns 401.
+- [x] An authorized request returns the Arbiter decision as the assistant message.
+- [x] An external tool elected by QuadBrain is returned to the agent as a tool call.
+- [x] An MCP-internal tool executed server-side is stripped from the response.
+- [x] An internal tool failure is surfaced as a note rather than a tool call.
+
+
+## TEST-MCP-QBOPENAI
+
+### TEST-MCP-QBOPENAI-001
+
+An inbound OpenAI ChatCompletion request maps to QuadBrain orchestration and returns an OpenAI-shaped response with the Arbiter output as the assistant message; later slices assert tool definitions flow through and assistant tool_calls are emitted, and that QBAgent executes them via the Agent Framework loop.
+
+**Acceptance Criteria:**
+- [x] An OpenAI ChatCompletion request maps to QuadBrain orchestration and returns the Arbiter output as the assistant message. (evidence: QuadBrainOpenAiChatServiceTests + QuadBrainOpenAiEndpointIntegrationTests.ChatCompletions_Authorized_ReturnsArbiterContent.)
+- [x] Tool definitions flow through and assistant tool_calls are emitted for external tools. (evidence: QuadBrainOpenAiChatServiceTests tool-call parsing + endpoint test ChatCompletions_ExternalTool_ReturnedAsToolCall.)
+- [x] Bearer / X-Api-Key auth is enforced (401 on missing/invalid token). (evidence: QuadBrainOpenAiAuthTests + endpoint test ChatCompletions_NoToken_Returns401.)
+
+
+## TEST-MCP-QBSKILLS
+
+### TEST-MCP-QBSKILLS-001
+
+Unit tests asserting the parser requires name+description, rejects missing name, and reads optional allowed-tools.
+
+**Acceptance Criteria:**
+- [ ] Requires name+description; rejects missing name; reads optional allowed-tools.
+
+### TEST-MCP-QBSKILLS-002
+
+Unit tests asserting discovery returns name+description only, load returns the full body, and discovery includes vendored + workspace skills.
+
+**Acceptance Criteria:**
+- [ ] Discovery returns name+description only; load returns full body; both roots included.
+
+### TEST-MCP-QBSKILLS-003
+
+Unit tests asserting list_skills and load_skill are exposed as external tools and return the discovery list and named body respectively.
+
+**Acceptance Criteria:**
+- [ ] list_skills returns discovery; load_skill returns the named skill body.
+
+
+## TEST-MCP-QBTOOLS
+
+### TEST-MCP-QBTOOLS-001
+
+Unit tests asserting read_file/write_file/edit_file/list_files are registered as non-mcp_ external tools and delegate to the MCP client Repo surface (no direct filesystem access).
+
+**Acceptance Criteria:**
+- [ ] The four file tools are present, non-mcp_-prefixed, and delegate to the MCP client.
+- [ ] A path-traversal request is rejected server-side.
+
+### TEST-MCP-QBTOOLS-002
+
+Unit tests (mock IProcessRunner) asserting git status builds expected args and parses output, push targets origin only, and an unknown subcommand is rejected.
+
+**Acceptance Criteria:**
+- [ ] status/diff/log build expected args and parse results.
+- [ ] push args never include a non-origin remote; unknown subcommand rejected.
+
+### TEST-MCP-QBTOOLS-003
+
+Unit test (mock ResolveExecutable) asserting run_bash returns available=false when bash.exe is missing and runs the command when present.
+
+**Acceptance Criteria:**
+- [ ] bash absent yields available=false without throwing; bash present returns stdout/stderr/exit.
+
+### TEST-MCP-QBTOOLS-004
+
+Unit tests for EditAsync: replace-unique, ambiguous-fails, replace-all, missing-old-fails, traversal-rejected, nonexistent-fails, audit+updated-event.
+
+**Acceptance Criteria:**
+- [ ] Unique replace succeeds; missing/ambiguous fail per rules; traversal and nonexistent rejected; audit + change event emitted.
+
+### TEST-MCP-QBTOOLS-005
+
+Unit tests asserting gated EditAsync commits+audits, rolls back to original on transaction reject, and fails under a degraded coordinator.
+
+**Acceptance Criteria:**
+- [ ] Commit applies + audits; reject restores original; degraded coordinator fails.
+
+### TEST-MCP-QBTOOLS-006
+
+Unit tests asserting McpHostedAgentToolAdapter exposes mcp_repo_edit, mcp_bash, and mcp_git, and that mutating variants route through the transaction-gated core.
+
+**Acceptance Criteria:**
+- [ ] mcp_repo_edit/mcp_bash/mcp_git present; mutating ones transaction-gated.
+
+### TEST-MCP-QBTOOLS-007
+
+Unit tests asserting run_powershell executes a command in a hosted runspace and returns captured output/error streams.
+
+**Acceptance Criteria:**
+- [ ] run_powershell runs a command and returns output and error streams from the hosted runspace.
+
+
+## TEST-MCP-QBTOOLSINT
+
+### TEST-MCP-QBTOOLSINT-001
+
+Integration tests (CustomWebApplicationFactory + in-memory transport) where the agent loads a skill then calls edit_file (applied through server RepoFileService) and git status; plus internal mcp_repo_edit executed server-side never reaching the agent.
+
+**Acceptance Criteria:**
+- [ ] Agent loads a skill body then calls edit_file and the edit lands through the server.
+- [ ] git status runs externally and returns; mcp_repo_edit executes server-side and is stripped.
 
 
 ## TEST-MCP-REPL
@@ -1098,6 +1520,43 @@ In each TS plugin, tests/requirements.test.ts (or tests/complex-tools.test.ts) p
 
 
 
+## TEST-MCP-SUBLOG
+
+### TEST-MCP-SUBLOG-001
+
+Parseable sink posts a correctly shaped batch to /api/v1/ingest with X-P-Stream and basic auth; the subscriber invokes the message log once per received message with correct status/reason; sink errors do not fail the commit; no-op default logs nothing.
+
+**Acceptance Criteria:**
+- [x] A no-op subscriber message-log default exists and a Parseable HTTP sink POSTs a flat JSON batch with X-P-Stream + basic auth. (evidence: SubscriberMessageLogTests Parseable sink cases.)
+- [x] One message-log entry is emitted per received message at the audit chokepoint, independent of the durable audit gate. (evidence: SubscriberMessageLogTests chokepoint case.)
+
+
+## TEST-MCP-TRACE-LEGACY
+
+### TEST-MCP-TRACE-LEGACY-001
+
+Traceability audit coverage for completed legacy MCP baseline rows FR-MCP-001 through FR-MCP-025. Completed rows use this explicit audit TEST ID instead of stale planned placeholders when exact older TEST IDs are not documented; the requirements matrix remains the evidence source.
+
+
+### TEST-MCP-TRACE-LEGACY-002
+
+Traceability audit coverage for completed auth, agent, CQRS, workspace, prompt, voice, desktop, and template rows FR-MCP-026 through FR-MCP-050. Completed rows use this explicit audit TEST ID instead of stale planned placeholders when exact older TEST IDs are not documented.
+
+
+### TEST-MCP-TRACE-LEGACY-003
+
+Traceability audit coverage for completed agent-pool, change-event, GitHub, GraphRAG, and Byrd process rows FR-MCP-052 through FR-MCP-083. Completed rows use this explicit audit TEST ID instead of stale planned placeholders when exact older TEST IDs are not documented.
+
+
+
+## TEST-MCP-TRACE-REPL
+
+### TEST-MCP-TRACE-REPL-001
+
+Traceability audit coverage for completed REPL rows FR-MCP-REPL-001 through FR-MCP-REPL-005. These rows are covered by the existing REPL workflow, command-shape, YAML-envelope, and client-delegation test families documented under TEST-MCP-REPL-001 through TEST-MCP-REPL-020.
+
+
+
 ## TEST-REQAC-LIVE
 
 ### TEST-REQAC-LIVE-001
@@ -1110,6 +1569,11 @@ Live criteria round-trip works
 
 
 ## TEST-SUPPORT
+
+### TEST-SUPPORT-010
+
+Traceability audit coverage for the original broad FR-SUPPORT-010 support surface row. This broad parent row predates the later FR-SUPPORT-010A through FR-SUPPORT-010F split and maps to this explicit audit TEST ID while split child rows retain their dedicated support test IDs.
+
 
 ### TEST-SUPPORT-010A-1
 
@@ -1144,3 +1608,13 @@ Given a session exists, when `POST /mcpserver/sessionlog/{agent}/{sessionId}/tur
 ### TEST-SUPPORT-010C-3
 
 Given the turn-append route, when PUT is used instead of POST, then 405 is returned with `Allow: POST`. **Covered by:** `SessionLogControllerTests.WhenPuttingTurnRouteThenReturns405WithAllowHeader`
+
+
+### TEST-SUPPORT-010E
+
+Integration tests: open idempotent, begin creates in_progress, complete merges+finalizes with evidence gate, fail records note, missing session 404.
+
+
+### TEST-SUPPORT-010F
+
+SQLite tests: partial session submit preserves omitted title/model; sparse turn submit preserves omitted response/queryText and prior collections.
