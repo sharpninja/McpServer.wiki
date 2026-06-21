@@ -1012,6 +1012,16 @@ Tests SHALL verify the ACID tightly coupled Microsoft Agent Framework profile me
 - [x] A regression test proves default non-ACID hosted-agent registration still exposes the existing tool surface.
 - [x] Executed ACID profile tests finish with zero failed and zero skipped tests.
 
+### TEST-MCP-187
+
+Verifies that the hosted MCP coding agent executes coding prompts through the Quad Brain orchestration client surface without live external model calls. Integration test invokes mcp_quadbrain_coding_execute for multiple coding-task prompts and asserts the request path, payload, metadata, and committed response shape. Tests use in-memory MCP HTTP handler without live external model credentials or network calls.
+
+**Acceptance Criteria:**
+- [x] A prompt-array integration test invokes `mcp_quadbrain_coding_execute` for multiple coding-task prompts and asserts the request path, payload, metadata, and committed response shape.
+- [x] An ACID profile test proves the Quad Brain coding tool is exposed while unsafe tools remain blocked.
+- [x] Tests use an in-memory MCP HTTP handler and do not require live external model credentials or network calls.
+- [x] Executed ACID profile tests finish with zero failed and zero skipped tests.
+
 
 ## TEST-MCP-ACID
 
@@ -1046,12 +1056,61 @@ Committed, bypassed (disabled/non-mutating), aborted, rejected on key-server sig
 
 
 
+## TEST-MCP-AUTH
+
+### TEST-MCP-AUTH-010
+
+Given the auth-token subsystem is initialized, when a request hits a workspace-independent /mcpserver/* route with an unknown or missing API key and no X-Workspace-Path, then WorkspaceAuthMiddleware returns 401. This is a regression test (previously returned 503).
+
+**Acceptance Criteria:**
+- [x] Unknown API key with unresolved workspace returns 401.
+- [x] Missing API key with unresolved workspace returns 401.
+- [x] Empty RepoRoot fallback path with unresolved workspace returns 401.
+
+### TEST-MCP-AUTH-011
+
+When WorkspaceTokenService.IsInitialized is false, WorkspaceAuthMiddleware returns 503 with a Retry-After header and a JSON body.
+
+**Acceptance Criteria:**
+- [x] Uninitialized subsystem returns 503 with Retry-After header and JSON body.
+
+### TEST-MCP-AUTH-012
+
+WorkspaceTokenService.IsInitialized is false before any token is generated and true after GenerateToken.
+
+**Acceptance Criteria:**
+- [x] IsInitialized returns false before any token is generated.
+- [x] IsInitialized returns true after GenerateToken.
+
+
 ## TEST-MCP-BATCH
 
 ### TEST-MCP-BATCH-001
 
 Regression tests SHALL verify all plugin batch requirement methods accept unindented YAML records, indented YAML records, and inline JSON-array records while preserving nested acceptanceCriteria arrays and boolean isSatisfied fields.
 
+
+
+## TEST-MCP-HEALTH
+
+### TEST-MCP-HEALTH-002
+
+WorkspaceReadinessHealthCheck returns Healthy when an enabled primary workspace is registered and has a seeded token; returns Unhealthy when the token subsystem is uninitialized, no enabled workspace is registered, or the primary workspace has no seeded token.
+
+**Acceptance Criteria:**
+- [x] Returns Healthy when enabled primary workspace is registered with seeded token.
+- [x] Returns Unhealthy when token subsystem is uninitialized.
+- [x] Returns Unhealthy when no enabled workspace is registered.
+- [x] Returns Unhealthy when primary workspace has no seeded token.
+
+### TEST-MCP-HEALTH-003
+
+Integration test with the data layer up: /mcpserver/todo returns 200 with a valid token and no X-Workspace-Path; unknown or missing keys return 401; /ready returns 200 Healthy with workspace-ready check listed.
+
+**Acceptance Criteria:**
+- [x] /mcpserver/todo returns 200 with valid token and no X-Workspace-Path.
+- [x] Unknown or missing API keys return 401.
+- [x] /ready returns 200 Healthy with workspace-ready check.
 
 
 ## TEST-MCP-MEMORY
@@ -1204,6 +1263,31 @@ Integration tests over POST /v1/chat/completions through the real ASP.NET pipeli
 - [x] An internal tool failure is surfaced as a note rather than a tool call.
 
 
+## TEST-MCP-QBLIVE
+
+### TEST-MCP-QBLIVE-001
+
+Service-composition coverage of the real four-role Quad-Brain loop (QuadBrainOrchestrationService + BrainSlotInvocationService + BrainSlotRegistryService + in-memory key server), faking only IBrainSlotChatClientFactory and the committing transaction coordinator.
+
+**Acceptance Criteria:**
+- [x] All four roles are invoked in order (Left, Right, Curiosity, Arbiter) and the committed Arbiter decision is returned.
+- [x] A tool_calls Arbiter output is returned verbatim as the orchestration output.
+- [x] With only three roles seeded the loop rejects QuadNotReady without calling any brain.
+- [x] With execution disabled no brain is called and the loop rejects ExecutionDisabled.
+
+
+## TEST-MCP-QBLIVEINT
+
+### TEST-MCP-QBLIVEINT-001
+
+Integration coverage that drives the real orchestration through POST /v1/chat/completions over four seeded slots, faking only the per-brain LLM call and the transaction coordinator.
+
+**Acceptance Criteria:**
+- [x] A plain Arbiter decision is returned as the assistant message (finish_reason stop) with all four roles invoked.
+- [x] A tool_calls Arbiter output surfaces as an OpenAI assistant tool call (finish_reason tool_calls).
+- [x] With no slots seeded the endpoint returns an empty decision (loop rejects QuadNotReady).
+
+
 ## TEST-MCP-QBOPENAI
 
 ### TEST-MCP-QBOPENAI-001
@@ -1214,6 +1298,19 @@ An inbound OpenAI ChatCompletion request maps to QuadBrain orchestration and ret
 - [x] An OpenAI ChatCompletion request maps to QuadBrain orchestration and returns the Arbiter output as the assistant message. (evidence: QuadBrainOpenAiChatServiceTests + QuadBrainOpenAiEndpointIntegrationTests.ChatCompletions_Authorized_ReturnsArbiterContent.)
 - [x] Tool definitions flow through and assistant tool_calls are emitted for external tools. (evidence: QuadBrainOpenAiChatServiceTests tool-call parsing + endpoint test ChatCompletions_ExternalTool_ReturnedAsToolCall.)
 - [x] Bearer / X-Api-Key auth is enforced (401 on missing/invalid token). (evidence: QuadBrainOpenAiAuthTests + endpoint test ChatCompletions_NoToken_Returns401.)
+
+
+## TEST-MCP-QBSEED
+
+### TEST-MCP-QBSEED-001
+
+Unit coverage for BrainSlotStartupSeeder over a real in-memory McpDbContext, real BrainSlotRegistryService, and the in-memory key server (only the credential resolver stubbed).
+
+**Acceptance Criteria:**
+- [x] With execution enabled and four roles configured, StartAsync makes the quad ready (all roles enabled).
+- [x] Running the seeder twice is idempotent (exactly four enabled slots, no exception).
+- [x] With execution disabled, or with no slots configured, nothing is provisioned.
+- [x] One invalid slot is skipped without throwing and the remaining valid slots are still provisioned.
 
 
 ## TEST-MCP-QBSKILLS
@@ -1303,6 +1400,18 @@ Integration tests (CustomWebApplicationFactory + in-memory transport) where the 
 **Acceptance Criteria:**
 - [ ] Agent loads a skill body then calls edit_file and the edit lands through the server.
 - [ ] git status runs externally and returns; mcp_repo_edit executes server-side and is stripped.
+
+
+## TEST-MCP-QUAD-SESSION
+
+### TEST-MCP-QUAD-SESSION-001
+
+Per-session QuadBrain instance attachment over global brains with session metadata propagation.
+
+**Acceptance Criteria:**
+- [x] CompleteAsync with a sessionId/turnId attaches them to the orchestration request metadata and TurnId.
+- [x] Without a session id, no session metadata is attached (anonymous instance).
+- [x] A /v1 request's X-Session-Id header reaches the orchestration (integration).
 
 
 ## TEST-MCP-REPL
@@ -1426,6 +1535,38 @@ Given a marker whose HMAC payload is signed with LF-only (`\n`) line endings (ma
 
 ✅ **Complete** - Given concurrent REPL operations, when workflows maintain stateful context, then session state and TODO selection are properly isolated per workflow instance. **Covered by:** `SessionLogWorkflowTests` (state management), `TodoWorkflowTests` (selection state)
 
+
+### TEST-MCP-REPL-021
+
+When TryResolveWithDiagnostics is called on a workspace path containing no marker file, the error message enumerates every directory walked from the start path to its root. This verifies diagnostic usability when marker files cannot be found during workspace resolution.
+
+**Acceptance Criteria:**
+- [x] Error message enumerates all directories walked from start path to root
+- [x] Test passes with implementation in MarkerFileClientOptionsResolverTests.TryResolveWithDiagnostics_WhenMarkerMissing_EnumeratesSearchedPaths
+
+### TEST-MCP-REPL-022
+
+When an explicit workspacePathOverride pointing to a workspace with a valid marker is provided to TryResolveWithDiagnostics, resolution succeeds and the returned options carry the marker's API key.
+
+**Acceptance Criteria:**
+- [x] Resolution succeeds when explicit workspace path points to valid marker
+- [x] Returned options contain the marker's API key
+
+### TEST-MCP-REPL-023
+
+When a marker file's canonicalization is tampered and TryResolveWithDiagnostics is called, the error names the marker path and identifies 'signature' failure. This verifies secure marker validation and error reporting.
+
+**Acceptance Criteria:**
+- [x] Error message names the marker path
+- [x] Error identifies 'signature' as the failure reason
+
+### TEST-MCP-REPL-024
+
+Given a marker whose HMAC payload is signed with LF-only (\n) line endings (matching production MarkerFileService.AppendPayloadLine), when TryResolveWithDiagnostics is called on Windows or any platform where Environment.NewLine differs from \n, signature verification succeeds. This ensures cross-platform marker compatibility.
+
+**Acceptance Criteria:**
+- [x] Signature verification succeeds for LF-only signed payload on all platforms
+- [x] Test validates cross-platform Environment.NewLine compatibility
 
 
 ## TEST-MCP-REQAC
@@ -1618,3 +1759,80 @@ Integration tests: open idempotent, begin creates in_progress, complete merges+f
 ### TEST-SUPPORT-010F
 
 SQLite tests: partial session submit preserves omitted title/model; sparse turn submit preserves omitted response/queryText and prior collections.
+
+
+### TEST-SUPPORT-014
+
+Integration tests verify session log operations: open idempotent, begin creates in_progress, complete merges and finalizes with evidence gate, fail records note, missing session returns 404.
+
+**Acceptance Criteria:**
+- [x] Open operation is idempotent
+- [x] Begin creates session in in_progress state
+- [x] Complete merges and finalizes with evidence gate
+- [x] Fail records note in session
+
+### TEST-SUPPORT-015
+
+SQLite tests verify that partial session submit preserves omitted title/model and sparse turn submit preserves omitted response/queryText and prior collections.
+
+**Acceptance Criteria:**
+- [x] Partial session submit preserves omitted title and model fields
+- [x] Sparse turn submit preserves omitted response and queryText fields
+- [x] Prior collections are preserved during partial updates
+
+### TEST-SUPPORT-016
+
+When SessionLogService with a non-null WorkspaceContext calls SubmitAsync, SessionLogEntity.WorkspaceId and every child entity's WorkspaceId equal the context's WorkspacePath. This ensures proper workspace isolation for session logs.
+
+**Acceptance Criteria:**
+- [x] SessionLogEntity.WorkspaceId matches context WorkspacePath
+- [x] Every child entity's WorkspaceId matches context WorkspacePath
+
+### TEST-SUPPORT-017
+
+When SessionLogService is constructed with workspaceContext: null and a DbContext without _workspaceId, SubmitAsync persists a session with SessionLogEntity.WorkspaceId remaining empty string.
+
+**Acceptance Criteria:**
+- [x] WorkspaceId remains empty string when workspace context is null
+- [x] Session persists successfully without workspace context
+
+### TEST-SUPPORT-018
+
+When a malformed POST body fails JSON deserialization against UnifiedSessionLogDto, the controller returns 400 with application/problem+json content-type and errors object contains the field path (e.g., $.workspace), never the dto parameter name.
+
+**Acceptance Criteria:**
+- [x] Response content-type is application/problem+json
+- [x] Errors object contains field path ($.workspace) not parameter name
+
+### TEST-SUPPORT-019
+
+When a POST body is missing sourceType, domain validation rejects it with application/problem+json response citing sourceType (not legacy {"error":"..."} plain shape).
+
+**Acceptance Criteria:**
+- [x] Response is application/problem+json format
+- [x] sourceType field is cited in error response
+
+### TEST-SUPPORT-020
+
+When a successful POST to /mcpserver/sessionlog completes, GET /mcpserver/sessionlog/{agent}/{sessionId} under the same workspace context returns 200 OK with the round-tripped session.
+
+**Acceptance Criteria:**
+- [x] POST to /mcpserver/sessionlog succeeds
+- [x] GET /mcpserver/sessionlog/{agent}/{sessionId} returns 200 OK
+- [x] Response contains the round-tripped session data
+
+### TEST-SUPPORT-021
+
+When the turn-append route receives a POST to /mcpserver/sessionlog/{agent}/{sessionId}/turn with a UnifiedRequestEntryDto, 201 is returned and the subsequent GET shows the appended turn.
+
+**Acceptance Criteria:**
+- [x] POST to turn route returns 201 Created
+- [x] Subsequent GET shows the appended turn
+
+### TEST-SUPPORT-022
+
+When PUT is used on the turn-append route instead of POST, the endpoint returns 405 Method Not Allowed with 'Allow: POST' header.
+
+**Acceptance Criteria:**
+- [x] PUT request returns 405 Method Not Allowed
+- [x] Response includes Allow: POST header
