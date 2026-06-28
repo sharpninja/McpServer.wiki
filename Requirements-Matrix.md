@@ -208,9 +208,11 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | TR-SUPPORT-LOG-010 | ✅ Complete | Technical-Requirements.md, Program.cs, SessionLogController |
 | FR-SUPPORT-013 | ✅ Complete | src/McpServer.Support.Mcp/Controllers/SessionLogController.cs (GetByIdAsync, UpsertTurnAsync), src/McpServer.Services/Services/SessionLogService.cs (GetAsync, UpsertTurnAsync) |
 | FR-MCP-REPL-007 | ✅ Complete | src/McpServer.Repl.Host/MarkerFileClientOptionsResolver.cs (TryResolveWithDiagnostics, FindMarkerFile out-param), src/McpServer.Repl.Host/Program.cs (--workspace-path, --marker-file), src/McpServer.Client/McpClientBase.cs (CredentialDiagnostic surfacing) |
+| FR-MCP-REPL-008 | ✅ Complete | src/McpServer.Repl.Host/Program.cs (--agent option + forwarding), MarkerFileClientOptionsResolver.cs (TryResolveWithDiagnostics + agent param, AgentOverride, GetCurrentAgent + per-agent VerifiedMarkerCacheEntry), plugins/core (repl-invoke.sh, repl-invoke.ps1, repl-bridge.ts, repl-daemon.js, repl-persistent.sh — all call sites) |
 | TR-MCP-MT-004 | ✅ Complete | src/McpServer.Services/Services/SessionLogService.cs |
 | TR-PLANNED-CORE-014 | ✅ Complete | src/McpServer.Support.Mcp/Program.cs |
 | TR-MCP-REPL-008 | ✅ Complete | src/McpServer.Repl.Host/MarkerFileClientOptionsResolver.cs |
+| TR-MCP-REPL-009 | ✅ Complete | src/McpServer.Repl.Host/Program.cs, MarkerFileClientOptionsResolver.cs (agent propagation + cache keying), plugins/core/* (enforced --agent on every repl call) |
 | TEST-MCP-REPL-001 | ✅ Complete | tests/McpServer.Repl.Core.Tests (Iteration1_IntegrationTests, YamlFramingTests), tests/McpServer.Repl.IntegrationTests (YamlEnvelopeShapeTests) |
 | TEST-MCP-REPL-002 | ✅ Complete | tests/McpServer.Repl.Core.Tests (FakeYamlSerializerTests, YamlFramingTests) |
 | TEST-MCP-REPL-003 | ✅ Complete | tests/McpServer.Repl.Core.Tests (ProtocolHandshakeTests), tests/McpServer.Repl.IntegrationTests (TrustBootstrapFlowTests) |
@@ -665,6 +667,7 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | FR-MCP-QBAGENT-001 | Tracked | Functional-Requirements.md |
 | TR-MCP-QBAGENT-001 | Tracked | Technical-Requirements.md |
 | TEST-MCP-QBAGENT-001 | Tracked | Testing-Requirements.md |
+| TEST-MCP-QBAGENTINT-001 | Tracked | Testing-Requirements.md |
 | FR-MCP-QBOPENAI-001 | Tracked | Functional-Requirements.md |
 | TR-MCP-QBOPENAI-001 | Tracked | Technical-Requirements.md |
 | TEST-MCP-QBOPENAI-001 | Tracked | Testing-Requirements.md |
@@ -672,13 +675,15 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | TR-MCP-QBEXEC-001 | Tracked | Technical-Requirements.md |
 | TEST-MCP-QBEXEC-001 | Tracked | Testing-Requirements.md |
 | TEST-MCP-QBINT-001 | Tracked | Testing-Requirements.md |
-| TEST-MCP-QBAGENTINT-001 | Planned | Testing-Requirements.md |
+| TEST-MCP-QBAGENTINT-002 | Tracked | Testing-Requirements.md |
+| TEST-MCP-QBAGENTTOOL-001 | Tracked | Testing-Requirements.md |
 | TR-MCP-AGENT-PARITY-020-027 | Tracked | Technical-Requirements.md |
 | FR-MCP-QBSEED-001 | Tracked | Functional-Requirements.md |
 | TR-MCP-QBSEED-002 | Tracked | Technical-Requirements.md |
 | TEST-MCP-QBSEED-001 | Tracked | Testing-Requirements.md |
 | TEST-MCP-QBLIVE-001 | Tracked | Testing-Requirements.md |
 | TEST-MCP-QBLIVEINT-001 | Tracked | Testing-Requirements.md |
+| TEST-MCP-QBOLLAMA-001 | Tracked | Testing-Requirements.md |
 | FR-MCP-QBTOOLS-001 | Tracked | Functional-Requirements.md |
 | FR-MCP-QBTOOLS-002 | Tracked | Functional-Requirements.md |
 | FR-MCP-QBTOOLS-003 | Tracked | Functional-Requirements.md |
@@ -713,19 +718,6 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | FR-MCP-QUAD-SESSION-001 | Tracked | Functional-Requirements.md |
 | TR-MCP-QUAD-SESSION-001 | Tracked | Technical-Requirements.md |
 | TEST-MCP-QUAD-SESSION-001 | Tracked | Testing-Requirements.md |
-| [] | Tracked | Functional-Requirements.md |
-| FR-01 | Tracked | Functional-Requirements.md |
-| FR-02 | Tracked | Functional-Requirements.md |
-| FR-03 | Tracked | Functional-Requirements.md |
-| FR-04 | Tracked | Functional-Requirements.md |
-| FR-05 | Tracked | Functional-Requirements.md |
-| FR-06 | Tracked | Functional-Requirements.md |
-| FR-07 | Tracked | Functional-Requirements.md |
-| FR-08 | Tracked | Functional-Requirements.md |
-| FR-09 | Tracked | Functional-Requirements.md |
-| FR-10 | Tracked | Functional-Requirements.md |
-| FR-MCP-LIVE-CODEX-20260603T2014Z | Tracked | Functional-Requirements.md |
-| FR-MCP-LIVE-CODEX-20260603T2015Z | Tracked | Functional-Requirements.md |
 | FR-MCP-QBTOOLS-005 | Tracked | Functional-Requirements.md |
 | FR-SUPPORT-010A | Tracked | Functional-Requirements.md |
 | FR-SUPPORT-010B | Tracked | Functional-Requirements.md |
@@ -747,7 +739,6 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | TR-13 | Tracked | Technical-Requirements.md |
 | TR-14 | Tracked | Technical-Requirements.md |
 | TR-LOC-001 | Tracked | Technical-Requirements.md |
-| TR-MCP-AGENT-PARITY-020-027 | Tracked | Technical-Requirements.md |
 | TR-MCP-MT-003A | Tracked | Technical-Requirements.md |
 | TR-MCP-QBSKILLS-003 | Tracked | Technical-Requirements.md |
 | TR-MCP-QBTOOLS-001 | Tracked | Technical-Requirements.md |
@@ -764,6 +755,8 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | TEST-MCP-REPL-007-2 | Tracked | Testing-Requirements.md |
 | TEST-MCP-REPL-007-3 | Tracked | Testing-Requirements.md |
 | TEST-MCP-REPL-007-4 | Tracked | Testing-Requirements.md |
+| TEST-MCP-REPL-018 | Tracked | Testing-Requirements.md |
+| TEST-MCP-REPL-019 | Tracked | Testing-Requirements.md |
 | TEST-MCP-REQAC-PLUGIN-BASH | Tracked | Testing-Requirements.md |
 | TEST-MCP-REQACPLUGIN-BASH | Tracked | Testing-Requirements.md |
 | TEST-MCP-REQACPLUGIN-CAPTURE | Tracked | Testing-Requirements.md |
@@ -779,3 +772,74 @@ Traceability policy: see `Requirements-Traceability-Policy.md`.
 | TEST-SUPPORT-010C-3 | Tracked | Testing-Requirements.md |
 | TEST-SUPPORT-010E | Tracked | Testing-Requirements.md |
 | TEST-SUPPORT-010F | Tracked | Testing-Requirements.md |
+| FR-01 | Tracked | Functional-Requirements.md |
+| FR-02 | Tracked | Functional-Requirements.md |
+| FR-03 | Tracked | Functional-Requirements.md |
+| FR-04 | Tracked | Functional-Requirements.md |
+| FR-05 | Tracked | Functional-Requirements.md |
+| FR-06 | Tracked | Functional-Requirements.md |
+| FR-07 | Tracked | Functional-Requirements.md |
+| FR-08 | Tracked | Functional-Requirements.md |
+| FR-09 | Tracked | Functional-Requirements.md |
+| FR-10 | Tracked | Functional-Requirements.md |
+| FR-MCP-138 | Tracked | Functional-Requirements.md |
+| FR-MCP-LIVE-CODEX-20260603T2014Z | Tracked | Functional-Requirements.md |
+| FR-MCP-LIVE-CODEX-20260603T2015Z | Tracked | Functional-Requirements.md |
+| TR-MCP-AIUNIT-001 | Tracked | Technical-Requirements.md |
+| TEST-MCP-AIUNIT-001 | Tracked | Testing-Requirements.md |
+| FR-MCP-TRIAGE-001 | Complete | Functional-Requirements.md |
+| FR-MCP-TRIAGE-002 | Complete | Functional-Requirements.md |
+| FR-MCP-TRIAGE-003 | Complete | Functional-Requirements.md |
+| FR-MCP-TRIAGE-004 | Complete | Functional-Requirements.md |
+| TR-MCP-TRIAGE-001 | Complete | Technical-Requirements.md |
+| TR-MCP-TRIAGE-002 | Complete | Technical-Requirements.md |
+| TR-MCP-TRIAGE-003 | Complete | Technical-Requirements.md |
+| TR-MCP-TRIAGE-004 | Complete | Technical-Requirements.md |
+| TR-MCP-REPL-TRIAGE-001 | Complete | Technical-Requirements.md |
+| TR-MCP-PLUGIN-TRIAGE-001 | Complete | Technical-Requirements.md |
+| TEST-MCP-TRIAGE-001 | Complete | Testing-Requirements.md |
+| TEST-MCP-TRIAGE-002 | Complete | Testing-Requirements.md |
+| TEST-MCP-TRIAGE-003 | Complete | Testing-Requirements.md |
+| TEST-MCP-TRIAGE-004 | Complete | Testing-Requirements.md |
+| TEST-MCP-TRIAGE-005 | Complete | Testing-Requirements.md |
+| TEST-MCP-TRIAGE-006 | Complete | Testing-Requirements.md |
+| TEST-MCP-REPL-TRIAGE-001 | Complete | Testing-Requirements.md |
+| TEST-MCP-PLUGIN-TRIAGE-001 | Complete | Testing-Requirements.md |
+| TEST-MCP-TRIAGE-REQAC-001 | Complete | Testing-Requirements.md |
+| FR-TRIAGE-001 | Complete | Functional-Requirements.md |
+| TR-TRIAGE-CLIENT-001 | Complete | Technical-Requirements.md |
+| TEST-TRIAGE-001 | Complete | Testing-Requirements.md |
+| FR-TRIAGE-002 | Complete | Functional-Requirements.md |
+| TR-TRIAGE-CLIENT-002 | Complete | Technical-Requirements.md |
+| TEST-TRIAGE-002 | Complete | Testing-Requirements.md |
+| FR-MCP-PLUGIN-PSONLY-001 | Complete | Functional-Requirements.md |
+| FR-MCP-PLUGIN-PSONLY-002 | Complete | Functional-Requirements.md |
+| FR-MCP-PLUGIN-PSONLY-003 | Complete | Functional-Requirements.md |
+| TR-MCP-PLUGIN-PSONLY-001 | Complete | Technical-Requirements.md |
+| TR-MCP-PLUGIN-PSONLY-002 | Complete | Technical-Requirements.md |
+| TEST-MCP-PLUGIN-PSONLY-001 | Complete | Testing-Requirements.md |
+| TEST-MCP-PLUGIN-PSONLY-002 | Complete | Testing-Requirements.md |
+| FR-MCP-MARKER-TRIAGE-001 | Complete | Functional-Requirements.md |
+| TR-MCP-MARKER-TRIAGE-001 | Complete | Technical-Requirements.md |
+| TEST-MCP-MARKER-TRIAGE-001 | Complete | Testing-Requirements.md |
+| TEST-UPD-001 | Tracked | Testing-Requirements.md |
+| FR-MCP-REQSCOPE-001 | Planned | Functional-Requirements.md |
+| FR-MCP-WORKSPACE-LAYER-001 | Planned | Functional-Requirements.md |
+| FR-MCP-REQSCOPE-002 | Planned | Functional-Requirements.md |
+| FR-MCP-REQSCOPE-003 | Planned | Functional-Requirements.md |
+| FR-MCP-REQSCOPE-004 | Planned | Functional-Requirements.md |
+| TR-MCP-REQSCOPE-001 | Planned | Technical-Requirements.md |
+| TR-MCP-REQSCOPE-002 | Planned | Technical-Requirements.md |
+| TR-MCP-REQSCOPE-003 | Planned | Technical-Requirements.md |
+| TR-MCP-REQSCOPE-004 | Planned | Technical-Requirements.md |
+| TEST-MCP-REQSCOPE-001 | Planned | Testing-Requirements.md |
+| TEST-MCP-WORKSPACE-LAYER-001 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-002 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-003 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-004 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-005 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-006 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-REPL-001 | Planned | Testing-Requirements.md |
+| TEST-MCP-REQSCOPE-REQAC-001 | Planned | Testing-Requirements.md |
+| [] | Tracked | Technical-Requirements.md |
+| TR-MCP-AGENT-PARITY-020-027 | Tracked | Technical-Requirements.md |
