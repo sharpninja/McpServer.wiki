@@ -1,7 +1,35 @@
 # Requirements
 
-- [Functional Requirements](Functional-Requirements)
-- [Technical Requirements](Technical-Requirements)
-- [Testing Requirements](Testing-Requirements)
-- [Traceability Mapping](TR-per-FR-Mapping)
-- [Requirements Matrix](Requirements-Matrix)
+- [Home](Home)
+- Requirements
+  - [Functional Requirements](Functional-Requirements)
+  - [Technical Requirements](Technical-Requirements)
+  - [Testing Requirements](Testing-Requirements)
+  - [Traceability Mapping](TR-per-FR-Mapping)
+  - [Requirements Matrix](Requirements-Matrix)
+- Case Studies
+  - [Triage Plugin Code Quality Case Study](Case-Studies/Triage-Plugin-Code-Quality-Case-Study)
+- User Guides
+  - [User Guide](User-Guide)
+  - [FAQ](FAQ)
+  - [Client Integration](Client-Integration)
+  - [REPL User Guide](REPL-User-Guide)
+  - [REPL Agent Guide](REPL-Agent-Guide)
+  - [REPL Migration Guide](REPL-Migration-Guide)
+- Architecture
+  - [MCP Server Operations Guide](MCP-Server-Operations)
+  - [QuadBrain Architecture](QuadBrain)
+  - [QBAgent](QBAgent)
+  - [Agent Plugin Availability](Agent-Plugin-Availability)
+  - [Agent Plugin Feature Matrix](Agent-Plugin-Feature-Matrix)
+- Process
+  - [Byrd Development Process v4](Byrd-Development-Process)
+
+## User Documentation
+
+- [User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/USER-GUIDE.md)
+- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-USER-GUIDE.md)
+- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-AGENT-GUIDE.md)
+- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/main/docs/context/federation.md)
+- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/main/docs/AGENT-PLUGIN-AVAILABILITY.md)
+

@@ -1080,6 +1080,16 @@ AiCodeReview and AiProjectReview Nuke targets SHALL integrate directly with the 
 - All prior tests + new remain green (Byrd gate).
 Scope: layer-1+
 
+## FR-MCP-139 Warning suppression governance
+
+The MCP Server workspace must maintain durable governance for warning suppression decisions, approved exceptions, required code fixes, validation evidence, and traceability across TODO and requirements artifacts.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Approved warning suppressions are recorded with diagnostic code, justification, owner, permanence, and review condition. (evidence: config/warning-suppression-approvals.json records current approved CA1416, CA1819, and CA2227 suppressions with owner, permanence, and review condition.)
+- [x] Unapproved diagnostics and broad warning bypasses remain remediation work until code, configuration, package metadata, or dependency changes remove the warning source. (evidence: .editorconfig CA1848 severity override removed; CA1848 and CS8602 approval entries removed; CS8602 pragmas removed; Storage migration obsolete pragmas removed.)
+- [x] PLAN-WARNREMEDIATION-001 stays current with approved suppressions separated from required fixes and marks only validated work as done. (evidence: PLAN-WARNREMEDIATION-001 W15/W18/W21-W24 evidence updated in TODO state; approved suppressions remain in config/warning-suppression-approvals.json.)
+- [x] Requirements exports and traceability mappings include the suppression governance FR, TR, and aiUnit TEST records. (evidence: docs/Project/Functional-Requirements.md, docs/Project/Technical-Requirements.md, docs/Project/Testing-Requirements.md, docs/Project/TR-per-FR-Mapping.md, docs/Project/Requirements-Matrix.md, docs/Project/requirements-wiki-documents.zip)
+
 ## FR-MCP-AGENT-PARITY-001 FR-MCP-AGENT-PARITY-001
 
 Legacy agent-parity functional TODO link retained for historical traceability. Status: superseded by concrete plugin/core parity requirements and matrix rows; no active implementation work is tracked under this stub.
@@ -1093,6 +1103,82 @@ Scope: layer-1+
 ## FR-MCP-BATCH-001 Plugin requirement batch payload parsing
 
 All MCP server plugins SHALL accept valid YAML and JSON records arrays for requirement batch operations without schema-validation rejection.
+Scope: layer-1+
+
+## FR-MCP-DOCFXWIKI-001 Optional DocFX content in requirements wiki exports
+
+A workspace may declare one or more DocFX workflows whose generated content is included in GitHub and Azure requirements wiki artifacts without changing existing exports when no workflow is configured.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [ ] docs/wiki.yaml may omit docfx entirely and produce byte-equivalent requirements wiki behavior apart from generated timestamps.
+- [ ] Each configured workflow builds DocFX once and maps its generated files into the selected GitHub and Azure wiki roots.
+- [ ] Platform filters include content only in the requested github and/or azure outputs.
+- [ ] Generated DocFX files appear in platform manifests and stale generated files are removed on the next successful export.
+- [ ] Workspace traversal, absolute external paths, and reparse-point escapes are rejected before command execution or file copy.
+- [ ] Invalid configuration, process timeout, non-zero exit, or missing output fails the export without publishing a partial wiki artifact.
+
+## FR-MCP-FILETOOLS-001 Global repository discovery tools
+
+Every MCP transport, hosted agent, and QBAgent surface must expose read_file, list_dir, and grep_files through one server-owned repository discovery implementation.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [ ] HTTP and stdio MCP tools/list expose read_file, list_dir, and grep_files with the documented schemas.
+- [ ] Generic hosted agents and QBAgent expose the same read-only capabilities without duplicate tool names.
+- [ ] Existing repository read, list, write, and edit contracts remain compatible.
+
+## FR-MCP-HELP-001 Agent Help conversation API
+
+Agents stuck on MCP Server surfaces can open help sessions, submit turns, query status, retrieve transcripts, and stream responses over HTTP.
+Scope: layer-1+
+
+## FR-MCP-HELP-002 Inbound guardrails
+
+Inbound user messages are evaluated by deterministic guard rules before helper execution; violations terminate the session.
+Scope: layer-1+
+
+## FR-MCP-HELP-003 Transcript persistence
+
+Help turns are captured as append-only JSONL under the workspace data root.
+Scope: layer-1+
+
+## FR-MCP-HELP-004 Guard incident logging
+
+Blocked inbound messages produce durable incident records for operator review.
+Scope: layer-1+
+
+## FR-MCP-HELP-005 Corpus bootstrap and outcome analysis
+
+Sessions optionally bootstrap a stub context pack; completed sessions can be analyzed for triage and documentation follow-ups.
+Scope: layer-1+
+
+## FR-MCP-HELP-006 MCP STDIO tool parity
+
+STDIO MCP exposes agent_help_create_session, agent_help_submit_turn, and agent_help_get_status mirroring the HTTP controller.
+Scope: layer-1+
+
+## FR-MCP-HELP-007 Typed client library
+
+SharpNinja.McpServer.Client exposes AgentHelpClient on McpServerClient for session create, turn submit, status, and transcript retrieval.
+Scope: layer-1+
+
+## FR-MCP-HELP-008 Marker prompt guidance
+
+Generated markers instruct agents when and how to invoke Agent Help for MCP Server issues.
+Scope: layer-1+
+
+## FR-MCP-HELP-009 REPL workflow parity
+
+The REPL exposes workflow.agenthelp typed wrappers with the same contracts as REST and MCP tools.
+Scope: layer-1+
+
+## FR-MCP-HELP-010 Agent Help configuration
+
+AgentHelp options control enablement, guard behavior, storage paths, execution strategy, and helper model defaults.
+Scope: layer-1+
+
+## FR-MCP-HELP-011 Agent Help grok-cli execution strategy and default
+
+Agent Help SHALL provide a Grok CLI execution strategy named grok-cli (with grok-build accepted as an alias) and SHALL use grok-cli as the default execution strategy when a caller does not specify one.
 Scope: layer-1+
 
 ## FR-MCP-LIVE-CODEX-20260603T2014Z Live Codex plugin acceptanceCriteria verification
@@ -1214,6 +1300,26 @@ Scope: layer-1+
 
 A persistent REPL daemon SHALL serve many requests from one long-lived repl child over NDJSON framing, with auto-start, crash-restart, and spawn-per-call fallback.
 Scope: layer-1+
+
+## FR-MCP-PLUGINCORE-004 Reliable plugin session-log dialog parsing
+
+Official McpServer plugins SHALL parse documented dialogItems and dialog payloads, preserve every item, and reject empty or unparseable appendDialog input instead of reporting a successful no-op.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [ ] Documented dialogItems arrays preserve every dialog item and increment auditDialog by the accepted item count.
+- [ ] Empty or unparseable appendDialog payloads return failure with an actionable error instead of a silent successful no-op.
+- [ ] The canonical parsing fix propagates to every official plugin distribution without checksum drift.
+
+## FR-MCP-PLUGININT-001 End-to-end Session Log validation for every agent plugin
+
+The repository family must provide repeatable integration coverage proving that Codex, Claude Code, Claude Cowork, Copilot, Grok, Cline, Cline v2, and OpenCode plugin surfaces complete the canonical Session Log workflow against a real MCP Server.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [ ] Every supported plugin has a scenario that bootstraps a session, begins a turn, appends representative action and dialog data, completes the turn, and verifies durable server-visible content.
+- [ ] Each scenario resolves cache state only under {workspace}/.mcpServer/{agent}.
+- [ ] Setting PLUGIN_ROOT_OVERRIDE cannot redirect session or turn cache state.
+- [ ] The deterministic workflow assertions and companion aiUnit semantic assertions execute for all eight plugin scenarios.
+- [ ] The validation target reports zero failed and zero skipped tests and identifies the exact plugin source revision used by each scenario.
 
 ## FR-MCP-PLUGIN-SKILLS-001 Package workflow closeout skills across McpServer plugins
 
@@ -1447,6 +1553,25 @@ Scope: layer-1+
 **Covered by:** `MarkerFileClientOptionsResolver.TryResolveWithDiagnostics`, `Program.cs` (`--workspace-path` / `--marker-file`), `McpClientBase.EnsureAuthenticated`
 Scope: layer-1+
 
+## FR-MCP-REPL-008 Per-agent REPL isolation
+
+Agent REPL callers must identify the invoking agent on every mcpserver-repl invocation so session, cache, and verified marker state are isolated per agent and workspace.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Every plugin REPL launcher passes --agent, including the default agent value. (evidence: plugins/core/lib-sh/repl-invoke.sh; plugins/core/lib-ps/repl-invoke.ps1; plugins/core/lib-sh/repl-daemon.js; plugins/core/lib-node/src/transport/repl-bridge.ts)
+- [x] Verified marker cache entries are keyed by canonical agent identity and workspace. (evidence: src/McpServer.Repl.Host/MarkerFileClientOptionsResolver.cs; tests/McpServer.Repl.IntegrationTests/MarkerFileClientOptionsResolverTests.cs)
+- [x] Named-agent child process invocation is covered by integration tests. (evidence: tests/McpServer.Repl.IntegrationTests/ReplChildProcessHelper.cs; tests/McpServer.Repl.IntegrationTests/MarkerFileClientOptionsResolverTests.cs)
+
+## FR-MCP-REPL-009 Degraded session-log persistence isolation
+
+The MCP REPL SHALL isolate plugins from MCP Session Log service degradation during session and in-progress turn operations. When a turn closes while the primary service is degraded, the REPL SHALL durably persist the complete turn through an independent failsafe strategy and SHALL notify the caller with the failsafe path.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [ ] Open, begin, update, appendDialog, and appendActions remain successful when primary MCP Session Log persistence fails but failsafe persistence succeeds.
+- [ ] The failsafe artifact contains a replayable session-log persistence envelope including the attempted turn data and status.
+- [ ] completeTurn and failTurn report degraded persistence, the independent strategy name, and the absolute failsafe path without claiming primary MCP persistence succeeded.
+- [ ] Primary persistence success produces no pending failsafe artifact and reports normal MCP persistence.
+
 ## FR-MCP-REQAC-001 Structured acceptance criteria on requirements
 
 FR/TR/TEST requirements support structured acceptance criteria using the same {id,text,isSatisfied,evidence} shape as TODO acceptance criteria, settable on create/update and returned on get.
@@ -1502,6 +1627,17 @@ Scope: layer-1+
 Placeholder requirement backfilled for TODO link FR-MCP-REQSCOPE-004.
 Scope: layer-1+
 
+## FR-MCP-SESSIONLOGSAN-001 Sanitized session-log read responses
+
+Session-log query and single-session read responses must redact built-in credential forms and workspace-configured regular-expression matches before data leaves the server while preserving the raw persisted session log.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [ ] Query and single-session GET responses redact secrets from session metadata, turns, actions, processing dialog, contexts, files, blockers, requirements, commits, raw context, and original entry payloads.
+- [ ] Stored entities and submitted DTOs remain unchanged; sanitization is an outbound projection only.
+- [ ] Default credential detectors are active without custom configuration and custom workspace rules may add bounded regex matches.
+- [ ] Filtering, total count, ordering, offset, and limit are computed from raw data and remain unchanged after redaction.
+- [ ] Federated and stdio read surfaces apply the same sanitization behavior.
+
 ## FR-MCP-SUBLOG-001 Subscriber high-performance message logging
 
 The transaction subscriber SHALL log every received transaction message (commit and abort outcomes) to a high-performance log store (Parseable) when configured, capturing transaction id, event, reason, status, manifest and encrypted-body hashes, diffgram id, and party ids; logging is best-effort and SHALL never block or fail the commit path on sink errors.
@@ -1511,6 +1647,80 @@ Scope: layer-1+
 - [x] The Parseable sink POSTs a flat JSON batch to the ingest endpoint with the X-P-Stream header and basic auth.
 - [x] The subscriber emits one message-log entry per received message at the audit chokepoint, independent of the durable audit gate.
 - [x] Sink transport errors are swallowed and never break the transaction.
+
+## FR-MCP-TODO-CLOSE-001 Close TODO item by ID
+
+Users and agents can close a TODO item with a single ID-scoped operation that marks the item complete and records the completion timestamp.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] A REST endpoint accepts a TODO ID without requiring the caller to resubmit the full TODO update payload. (evidence: TodoController.CloseAsync POST /mcpserver/todo/{id}/close covered by TodoControllerTests.CloseAsync_WhenItemExists_SetsDoneAndCompletedDate.)
+- [x] Closing an open TODO sets the item status to DONE by setting done true and records a non-empty completion timestamp. (evidence: TodoControllerTests.CloseAsync_WhenItemExists_SetsDoneAndCompletedDate asserts done true and UTC completedDate.)
+- [x] Closing a missing TODO returns the existing not-found mutation failure behavior. (evidence: TodoControllerTests.CloseAsync_WhenItemMissing_ReturnsNotFound.)
+- [x] The typed client exposes the same close-by-id operation. (evidence: TodoClientTests.CloseAsync_PostsCorrectUrl.)
+
+## FR-MCP-TRANSCRIPT-001 Transcript source ingestion
+
+The system shall ingest agent transcript bundles from supported source formats with deterministic source detection and diagnostics.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Auto detection identifies exactly one supported source or rejects ambiguous and unsupported input with diagnostics. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by TranscriptCorePipelineTests.Detector_DiscoversEverySupportedRealTranscriptSource and RealTranscriptFixtureIntegrationTests.RealTranscriptManifestCoversEveryAgent.)
+- [x] Folder, multipart, and ZIP ingestion discover independent session bundles without mixing sessions. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by SessionLogTranscriptIngestionControllerTests.IngestUploadAsync_MixedZipBundleReturnsMultiStatusWhenStrictFalse, IngestUploadAsync_ZipClaudeFixturePersistsAndDeletesStagingRun, and controller path/upload tests.)
+
+## FR-MCP-TRANSCRIPT-002 Faithful loss-aware normalization
+
+The system shall normalize supported transcripts into a neutral event model without silently discarding malformed, unknown, partial, or unpaired records.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Native identity, ordering, timestamps, roles, content blocks, reasoning, tool calls/results, usage, failures, workspace metadata, subagents, and provenance are preserved when present. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestionService_NormalizesRealTranscriptFixtures and RealJsonlFixturesContainProviderSpecificEvents across Claude, Codex, Grok, Cline, Copilot, and OpenCode fixtures.)
+- [x] Missing semantic values remain absent and derived required IDs are deterministic and explicitly marked. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by unsupported/malformed/incomplete diagnostics tests including IngestionService_CodexUnsupportedRecordsEmitDiagnostics, ClineMalformedMessagesEmitDiagnostics, and OpenCodeJsonlIncompleteStepEmitsDiagnostic.)
+
+## FR-MCP-TRANSCRIPT-003 Canonical session log projection
+
+The system shall project neutral transcript events directly into canonical Session Log YAML using the existing session-log serializer and model.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Canonical Session Log YAML is produced directly from neutral events through the existing session-log serializer/model. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestionService_NormalizationWritesArtifactsWithoutSessionPersistence, IngestionService_PersistWritesRunArtifactsAndPendingFailsafeEnvelope, and TranscriptSessionLogPersisterTests.PersistAsync_SubmitsUnifiedSessionLogThroughSessionLogService.)
+- [x] Compatibility profile output is optional and caller-selected for Claude, Codex, or Grok. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestionService_EmitsCompatibilityJsonlWhenProfileRequested and Repl.Core NormalizeTranscripts tests.)
+
+## FR-MCP-TRANSCRIPT-004 Idempotent import and recovery
+
+The system shall import transcript-derived Session Log YAML through the existing persistence path with write-ahead recovery and idempotent replay.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Repeated imports use deterministic idempotency data and persist through the existing session-log path. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by TranscriptSessionLogPersisterTests.PersistAsync_SubmitsUnifiedSessionLogThroughSessionLogService and HTTP ingest path persistence tests.)
+- [x] A failsafe importRecovery envelope is retained unless persistence explicitly reports persisted=true and degraded=false. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestionService_PersistWritesRunArtifactsAndPendingFailsafeEnvelope, IngestionService_PersistNamesFailsafeDocumentsByRootIdWithoutOverwrite, and TEST-MCP-REPL-025 plugin Pester failsafe tests.)
+
+## FR-MCP-TRANSCRIPT-005 Model-owned session log writing for Claude Codex Grok
+
+Claude, Codex, and Grok models shall write MCP Session Log entries themselves through the normal session-log APIs; plugins shall not expose transcript ingestion or normalization endpoints, helpers, skills, or parser forks.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Claude, Codex, and Grok plugins expose no transcript ingestion or normalization helper, skill, endpoint shortcut, or parser fork. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by plugin Pester TEST-MCP-TRANSCRIPT-010 does not expose transcript ingestion endpoints through plugins and removes legacy Codex JSONL parser helpers.)
+- [x] Models continue to write session-log turns, actions, decisions, and completions through the existing workflow.sessionlog tools instead of relying on automatic transcript ingestion. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by plugin Pester marker prompt/sessionlog tests and live Codex turn req-20260711T022759Z-prompt-c4f0 using workflow.sessionlog appendActions/appendDialog/CompleteTurn path.)
+
+## FR-MCP-TRANSCRIPT-006 HTTP path and upload ingestion
+
+The system shall expose HTTP transcript ingestion for allowlisted server-local files/folders, multipart uploads, multi-file uploads, and ZIP uploads.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] POST /mcpserver/sessionlog/ingest/path accepts allowlisted file and folder paths and rejects unauthorized paths. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestPathAsync_WorkspaceRelativeCodexFixturePersistsAndDeletesFailsafe, IngestPathAsync_RealFixtureForEachAgentNormalizesThroughHttp, and unauthorized path tests.)
+- [x] POST /mcpserver/sessionlog/ingest/upload accepts multipart files and ZIP bundles within documented limits. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestUploadAsync_ZipClaudeFixturePersistsAndDeletesStagingRun, IngestUploadAsync_RejectsDuplicateZipPaths, and controller ZIP traversal tests.)
+
+## FR-MCP-TRANSCRIPT-007 REPL and MCP ingestion parity
+
+The system shall expose transcript ingestion and normalization through typed client, REPL, and native MCP tools with equivalent behavior.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Typed client and REPL expose equivalent ingest and normalize operations. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by SessionLogClientTests.IngestTranscriptPathAsync_PostsPathContract, IngestTranscriptUploadAsync_PostsMultipartUploadContract, and Repl.Core transcript workflow/dispatcher tests.)
+- [x] MCP calls retain required workspacePath while hosted and REPL agents resolve workspace ownership from their bound client. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by TranscriptMcpToolTests.SessionLogIngestPath_DelegatesWorkspaceBoundRequest, SessionLogNormalizePath_DelegatesProfileProjectionWithoutPersistenceByDefault, and McpTransport transcript tool tests.)
+
+## FR-MCP-TRANSCRIPT-008 Secondary provider normalization
+
+The system shall normalize Cline, Copilot, and OpenCode transcripts and native stores into canonical Session Log YAML and optional Claude, Codex, or Grok compatibility JSONL.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Cline paired JSON/JSONL, Copilot event folders, and OpenCode JSONL/SQLite snapshots normalize into canonical Session Log YAML. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestionService_NormalizesRealTranscriptFixtures, OpenCodeSqliteTranscriptTests, and real manifest coverage for Cline, Copilot, and OpenCode.)
+- [x] Secondary sources can emit optional Claude, Codex, or Grok compatibility JSONL without reparsing it for canonical YAML. (evidence: Current validation 2026-07-10 21:33-21:37 CDT: Support.Mcp transcript unit 60 passed/0 failed/0 skipped; Support.Mcp transcript integration+McpTransport 22/0/0; Repl.Core transcript 4/0/0; Client IngestTranscript 2/0/0; clean plugin Pester 47/0/0. Covered by IngestionService_EmitsCompatibilityJsonlWhenProfileRequested and Repl.Core normalization profile tests.)
 
 ## FR-MCP-TRIAGE-001 Fire-and-forget triage intake
 
@@ -1549,6 +1759,30 @@ Scope: layer-1+
 - [ ] Each plugin skill bundle includes triage guidance.
 - [ ] Skills say to use triage for incidental bugs, not for the user active requested fix.
 - [ ] Skills explicitly say not to expect immediate resolution and to continue the current task after submission.
+
+## FR-MCP-WIKIEXPORT-001 Configurable requirements wiki export tree
+
+Requirements wiki export must optionally discover docs/wiki.yaml in the active workspace and use it as the authoritative wiki document tree, navigation tree, optional home template, and flattened document list for GitHub and Azure wiki exports while preserving current output when the file is absent.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] When docs/wiki.yaml is absent, GenerateWikiAsync produces the same canonical Home, requirements documents, manifests, GitHub _Sidebar.md and _Footer.md, and Azure .order output as before.
+- [x] When docs/wiki.yaml is present, the documents collection is the complete flattened export list and every navigation document reference must resolve to exactly one declared document.
+- [x] Declared documents can use generated requirement sources and workspace-relative Markdown source files, and their target paths are written under each eligible platform output folder.
+- [x] The optional home template renders generatedAtUtc, navigation, and documents tokens; absent home templates fall back to a generated home page derived from the navigation tree.
+- [x] Platform filters control whether declared documents appear in GitHub, Azure, or both, and generated manifests list only files exported for that platform.
+- [x] Invalid docs/wiki.yaml content fails with actionable validation errors before any export file is modified.
+- [x] GitHub sidebar and Azure order files are generated from the complete navigation tree, including nested folder navigation.
+
+## FR-MCP-WIKIEXPORT-002 Default wiki export configuration during marker generation
+
+When MCP Server writes a workspace marker file, it must also create a default docs/wiki.yaml if the workspace does not already provide one, so wiki export has an explicit document tree for future GitHub and Azure exports.
+Scope: layer-1+
+**Acceptance Criteria:**
+- [x] Marker generation creates docs/wiki.yaml under the workspace root when that file is absent.
+- [x] Marker generation leaves an existing docs/wiki.yaml byte-for-byte unchanged.
+- [x] The default wiki.yaml uses schema mcp-wiki-export/v1 and declares a complete flattened document list for generated home, functional, technical, testing, mapping, and matrix documents.
+- [x] The default navigation tree references every declared document exactly once and is valid for both GitHub and Azure wiki export.
+- [x] The generated default config is written through object serialization, not line-based YAML construction.
 
 ## FR-MCP-WORKSPACE-LAYER-001 FR-MCP-WORKSPACE-LAYER-001
 
