@@ -24,12 +24,15 @@
   - [Agent Plugin Feature Matrix](Agent-Plugin-Feature-Matrix)
 - Process
   - [Byrd Development Process v4](Byrd-Development-Process)
+  - [Release Checklist](Release-Checklist)
+  - [Onboarding: Human and AI Partnership](Onboarding-Human-AI-Partnership)
+- Operations
+  - [Azure Pipelines](Azure-Pipelines)
 
 ## User Documentation
 
-- [User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/USER-GUIDE.md)
-- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-USER-GUIDE.md)
-- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-AGENT-GUIDE.md)
-- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/main/docs/context/federation.md)
-- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/main/docs/AGENT-PLUGIN-AVAILABILITY.md)
-
+- [User Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/USER-GUIDE.md)
+- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-USER-GUIDE.md)
+- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-AGENT-GUIDE.md)
+- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/develop/docs/context/federation.md)
+- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/develop/docs/AGENT-PLUGIN-AVAILABILITY.md)
