@@ -8,6 +8,7 @@ Standalone repository for `McpServer.Support.Mcp`, the MCP context server used f
 - MCP over STDIO transport (`--transport stdio`)
 - Single-port multi-tenant workspace hosting via `X-Workspace-Path` header
 - Database-backed TODO storage following `Mcp:Database:Provider`; `docs/Project/TODO.yaml` is a read-only projection (TR-MCP-CFG-007)
+- Use case domain: `/mcpserver/usecases` (CRUD, structure, FR Realizes links, coverage, diagram-graph, approval/product) and first-party UI at `/usecases/`
 - Three-tier workspace resolution: header → API key reverse lookup → default
 - Optional interaction logging and Parseable sink support
 
@@ -227,6 +228,8 @@ Main endpoints:
 - `/mcpserver/repo`
 - `/mcpserver/gh`
 - `/mcpserver/sync`
+- `/mcpserver/usecases` — use case aggregates, structure, FR links, coverage, diagram-graph (UML canvas schema v1), sequence/UML diagram export, approval/product
+- `/usecases/` — first-party Use Case Manager static UI (REST-only; deploy via Nuke `UpdateService`)
 - `/mcpserver/agent-help` — Agent Help sessions for MCP Server issue diagnosis (create session, submit turn, status, transcript, SSE/WebSocket streaming)
 - `/mcpserver/sessionlog/ingest/path` and `/mcpserver/sessionlog/ingest/upload` — provider transcript import
 - `/health`
@@ -242,6 +245,10 @@ full tool result on a single line therefore import without special handling.
 Guards against hostile archives keep their original values and are not affected by those ceilings: a maximum of
 10,000 archive entries, a decompression ratio ceiling of 20:1, rejection of ZIP symlink entries, and rejection of
 paths that escape the upload root. Exceeded limits return 413; malformed or unsafe inputs return 400.
+
+## Products
+
+Host-local products (`PROD-*` keys such as `PROD-MCPSERVER`) map workspaces together so members can union FR/TR/TEST/layers into `GET /mcpserver/requirements/effective` (default `productScope=product`). Rows stay in the origin workspace and are tagged with `originWorkspaceId`. Context source `product-requirements` synthesizes those texts; sibling source files are never included. REST lives at `/mcpserver/products`. MCP tools are `product_*` plus `requirements_effective`. Typed client is `McpServerClient.Products`. Acceptance criteria travel with the effective union. `ProductClient.RemoveMemberAsync` deserializes the DELETE body (self-leave is 404 on a later GET).
 
 ## Requirements Wiki Export
 

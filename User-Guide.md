@@ -744,6 +744,7 @@ Current surface area: 42 tools.
 
 - `todo_list`, `todo_get`, `todo_create`, `todo_update`, `todo_delete`, `todo_move`
 - `todo_plan`, `todo_implement`, `todo_status`
+- `handoff_ingest`, `handoff_get`, `handoff_approve` (see `docs/Handoff-Ingestion.md`)
 
 ### Requirements
 
@@ -867,6 +868,62 @@ Queue one-shot example:
 - always use the Nuke target: `pwsh.exe -NoLogo -NoProfile -NonInteractive -File .\build.ps1 UpdateService`
 - do not run `scripts\Update-McpService.ps1` directly for service redeployments
 - do not manually overwrite `C:\ProgramData\McpServer`
+
+## 7b) Use cases (FR/TR traceability modeling)
+
+Use cases are workspace-scoped domain records with actors, flows, steps, FR links (default `Realizes`), approval/product hooks, and diagrams.
+
+### REST
+
+- Base: `GET/POST /mcpserver/usecases` (requires `X-Api-Key`, optional `X-Workspace-Path`)
+- Aggregate: `GET/PUT/DELETE /mcpserver/usecases/{id}`
+- Structure: `POST .../flows`, `POST .../flows/{flowId}/steps`, `POST .../actors`, `POST/DELETE .../links`
+- Diagrams:
+  - Sequence (from flows/steps): `GET .../diagram?kind=sequence&format=mermaid|plantuml`
+  - UML use-case graph export: `GET .../diagram?kind=usecase&format=mermaid|plantuml`
+  - Canvas graph: `GET/PUT .../diagram-graph` (JSON schema v1; see `docs/context/usecase-diagram-mermaid-schema-v1.md`)
+- Coverage: `GET /mcpserver/usecases/coverage`
+- Approval / product: `POST .../approval`, `POST .../product`, `GET .../by-product/{productKey}`
+
+### First-party UI
+
+- Served at `http://localhost:7147/usecases/` after deploy via Nuke `UpdateService`
+- **Primary diagram UI:** UML use-case canvas (palette + free canvas + drag/move/rename + Save/Load graph)
+- Secondary: structure forms (actors/flows/steps/FR links) and sequence diagram render
+- UI uses REST only; provide API key and workspace path in the form fields
+
+### MCP tools
+
+Tools such as `usecase_list`, `usecase_create`, `usecase_diagram`, `usecase_coverage`, and graph-related tools are registered on Streamable HTTP / STDIO when the use-case surface is enabled. Prefer plugin/REPL `client.UseCases.*` when available.
+
+### Deploy note
+
+Canvas and graph persistence require a service build that includes the latest `wwwroot/usecases/*` and the `DiagramGraphJson` migration. Redeploy only with elevated:
+
+```powershell
+.\build.ps1 UpdateService --SkipVersionBump true
+```
+
+## 7c) Products (shared requirements across workspaces)
+
+A Product groups workspaces on the same host so members can read each other's FR/TR/TEST/layers without copying rows. Keys look like `PROD-MCPSERVER` (uppercase `PROD-` prefix). TODOs, session logs, and sibling source files are not shared.
+
+### REST
+
+- `POST /mcpserver/products` body `{ "key": "PROD-MCPSERVER", "name": "McpServer" }` (caller becomes owner)
+- `GET /mcpserver/products` and `GET /mcpserver/products/{key}`
+- `PATCH /mcpserver/products/{key}` (owner) and `DELETE /mcpserver/products/{key}` (owner soft-delete)
+- Members: `GET/PUT/DELETE /mcpserver/products/{key}/members/{workspaceId}`
+- Effective requirements: `GET /mcpserver/requirements/effective?productScope=product|local` (default `product`)
+
+All routes require `X-Api-Key`. Invalid keys are 400; duplicate keys 409; non-owner mutate 403; outsider get 404.
+
+### MCP and REPL
+
+- Tools: `product_create`, `product_list`, `product_get`, `product_update`, `product_delete`, `product_list_members`, `product_add_member`, `product_remove_member`
+- Effective union: `requirements_effective` with `productScope=product` (default) or `local`
+- Typed client: `client.Products`
+- Context source `product-requirements` returns sibling FR/TR/TEST text tagged with `originWorkspaceId`, not sibling `.cs` files
 
 ## 8) Wire docs into README index and docs folder
 

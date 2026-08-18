@@ -38,6 +38,66 @@ MCP tools serialize correctly, REPL workflow delegates to ContextClient, McpAgen
 
 
 
+## TEST-HANDOFF
+
+### TEST-HANDOFF-001
+
+Cover documented request, result, draft, provenance, and diagnostic contracts, including typed-client serialization.
+
+**Acceptance Criteria:**
+- [ ] All public handoff contract types round-trip through the typed client JSON context.
+- [ ] Required contract types exist with complete XMLDocs and the documented enum values.
+
+### TEST-HANDOFF-002
+
+Cover bounded readers, workspace containment, and rejection of missing, unsupported, oversized, traversal, external, and reparse-escaping sources.
+
+**Acceptance Criteria:**
+- [ ] Missing, unsupported, oversized, traversal, external, and reparse-escaping paths fail with diagnostics and no TODO.
+- [ ] Markdown, text, JSON, and YAML inputs are accepted when contained and within 8 MiB.
+
+### TEST-HANDOFF-003
+
+Cover versioned HandoffTodoDraft extraction and strict JSON parsing, including malformed AI output.
+
+**Acceptance Criteria:**
+- [ ] Extraction is invoked with AgentPoolOneShotContext.HandoffTodoDraft and a versioned prompt.
+- [ ] Malformed or compatibility JSON produces diagnostics and never creates a TODO.
+
+### TEST-HANDOFF-004
+
+Cover draft validation, field-specific diagnostics, DraftOnly, RequireReview, CreateWhenConfident, low confidence, and ambiguous handoffs.
+
+**Acceptance Criteria:**
+- [ ] Invalid or conflicting draft fields produce field-specific diagnostics.
+- [ ] DraftOnly never mutates TODOs, RequireReview persists an approvable run, and CreateWhenConfident honors the 0.75 confidence and no-error gates.
+
+### TEST-HANDOFF-005
+
+Cover exclusive TODO-service persistence, exact-one creation, deterministic replay, ID collisions, approval races, and TODO-service failure.
+
+**Acceptance Criteria:**
+- [ ] Successful creation produces exactly one TODO through ITodoService.
+- [ ] Replay of the same workspace, content hash, and prompt version returns the existing receipt unless force=true.
+- [ ] ID collisions require review and are never silently renamed.
+
+### TEST-HANDOFF-006
+
+Cover API, client, REPL, Director, MCP-tool, and plugin-skill inventory and invocation parity, including workspace isolation.
+
+**Acceptance Criteria:**
+- [ ] Ingest, get, and approve exist on API, client, REPL, Director, MCP tools, and plugin skill.
+- [ ] Every surface delegates to IHandoffIngestionService and applies workspace isolation.
+
+### TEST-HANDOFF-007
+
+Cover normalized run storage, diagnostic persistence, cancellation, and the prohibition on logging credentials or raw source content.
+
+**Acceptance Criteria:**
+- [ ] Persisted runs retain run ID, source kind and locator, SHA-256 hash, extraction time, prompt version, agent, model, confidence, mode, review state, diagnostics, and created TODO ID.
+- [ ] Persisted runs and logs do not contain raw credentials or source content.
+
+
 ## TEST-MCP
 
 ### TEST-MCP-001
@@ -1492,6 +1552,39 @@ A shared deterministic Theory and companion AiTheory matrix must exercise the re
 - [ ] The focused target and each plugin native suite complete with zero failures and zero skips.
 
 
+## TEST-MCP-PRODUCT
+
+### TEST-MCP-PRODUCT-001
+
+Unit tests for ProductEntity/membership CQRS handlers: isolation, PROD-* key accept (PROD-MCPSERVER) and reject (mcpserver, empty, missing prefix), unique key, soft-delete, owner add/remove, self-leave, unknown workspace rejected. Files: ProductEntityTests, CreateProductCommandHandlerTests, AddProductMemberCommandHandlerTests.
+
+
+### TEST-MCP-PRODUCT-002
+
+Unit tests for product effective-requirements share: union, productScope=local, id collision two origins, origin layer miss excludes, leave drops sibling, outsider cannot share. File: GetProductEffectiveRequirementsQueryHandlerTests.
+
+
+### TEST-MCP-PRODUCT-003
+
+Controller/API unit tests: 400 invalid key, 409 duplicate, 403 non-owner, 404 outsider get. File: ProductsControllerTests.
+
+
+### TEST-MCP-PRODUCT-004
+
+Client and MCP/REPL contract tests prove adapters dispatch CQRS only. File: ProductClientTests plus MCP/REPL allow-list tests.
+
+
+### TEST-MCP-PRODUCT-005
+
+Migration apply on empty and production-shaped DBs for SQLite, PostgreSQL, and SQL Server harnesses. Must not re-add unrelated SessionLogs agent-header columns. File: ProductMigrationApplyTests.
+
+
+### TEST-MCP-PRODUCT-006
+
+Context pack/search: member includes sibling FR body with origin; does not include sibling .cs chunks; source type product-requirements filters to those chunks. File: ProductRequirementContextTests.
+
+
+
 ## TEST-MCP-QBAGENT
 
 ### TEST-MCP-QBAGENT-001
@@ -2104,6 +2197,27 @@ Validates TR-MCP-SESSIONLOG-003. tests/McpServer.Support.Mcp.Tests/Services/Sess
 Validates TR-MCP-SESSIONLOG-005. tests/McpServer.Support.Mcp.Tests/Services/SessionLogServiceTests.cs: SetSessionTitleAsync unconditionally changes an existing session Title; SetTurnTitleAsync unconditionally changes an existing turn QueryTitle; both throw InvalidOperationException when the session or turn does not exist. Red before the methods exist, green after. Scope: layer-1+.
 
 
+### TEST-MCP-SESSIONLOG-006
+
+Validates AC-FR-MCP-SESSIONLOGCTX-001-001 through 007 and AC-TR-MCP-SESSIONLOG-006-001 through 008. Tests: SessionLogTurnContextValidatorTests, SessionLogServiceTurnContextTests, SessionLogTurnContextExtractorTests, SessionLogTurnContextBackfillTests, SessionLogTurnPlanFileTodoIdModelTests, AddSessionLogTurnPlanFileAndTodoIdMigrationTests, SessionLogControllerTests.BeginTurn_MissingFields_Returns400, BeginTurn_NoneNone_Returns201_AndGetReturnsNone, Query_FilterByTodoId_ReturnsOnlyMatches, SessionLogBeginTurn_MissingPlanFile_ReturnsStructuredError, SessionLogBeginTurn_NoneNone_ReturnsSuccess, BeginTurnAsync_SerializesPlanFileAndTodoId, BeginTurnAsync_PersistsPlanFileAndTodoId, BeginTurnAsync_ForwardsPlanFileAndTodoId, SanitizeTurn_CopiesPlanFileAndTodoId, SanitizeTurn_DoesNotMutateSource, SanitizeTurn_LeavesNoneUnchanged, Import_OmittedFields_PersistsExtractorResultOrNone, Ingest_OmittedFields_PersistsExtractorResultOrNone, Apply_OmittedFields_PersistsProperValue, SqliteMigration_UpAddsColumns_DownDropsThem, Invoke-WorkflowBeginTurn_* plugin contract tests.
+
+**Acceptance Criteria:**
+- [ ] Round-trip planFile/todoId on persist and get.
+- [ ] None sentinel persists and is never rewritten to null.
+- [ ] New persist without fields is rejected.
+- [ ] Relative, exact, and ~/ plan paths are accepted; .. is rejected.
+- [ ] Query filter and text search match planFile and todoId.
+- [ ] Backfill upgrades None from turn contents and ~ history.
+- [ ] Import/ingest/federation persist a validated pair, never null.
+- [ ] Validator rules covered by SessionLogTurnContextValidatorTests.
+- [ ] Additive omit-preserve and replace-required covered by SessionLogServiceTurnContextTests.
+- [ ] Extractor ranking covered by SessionLogTurnContextExtractorTests.
+- [ ] Schema/migration covered by model and provider migration tests.
+- [ ] Backfill None-only upgrades covered by SessionLogTurnContextBackfillTests.
+- [ ] REST/MCP begin required fields covered by controller and tool tests.
+- [ ] Client/agent/REPL carry fields covered by their session-log tests.
+- [ ] Sanitizer clones new fields covered by SessionLogSanitizerTests.
+
 
 ## TEST-MCP-SESSIONLOGSAN
 
@@ -2315,6 +2429,94 @@ Every new FR/TR/TEST acceptance criterion is referenced by at least one test and
 
 **Acceptance Criteria:**
 - [ ] Traceability validation covers all triage requirement IDs and acceptance criteria.
+
+
+## TEST-MCP-USECASE
+
+### TEST-MCP-USECASE-001
+
+Unit tests cover schema creation, workspace isolation, soft-delete hide, FR string FK link uniqueness, and handler CRUD/link behaviors with zero skips in the executed gate scope.
+
+
+### TEST-MCP-USECASE-002
+
+Controller unit tests for UseCasesController. Acceptance: Controller tests green 0 skip.
+
+
+### TEST-MCP-USECASE-003
+
+Diagram golden tests mermaid and plantuml. Acceptance: Mermaid sequenceDiagram; plantuml @startuml.
+
+
+### TEST-MCP-USECASE-004
+
+Client unit tests with live JSON shapes. Acceptance: Client UseCase filter green including coverage DTO.
+
+
+### TEST-MCP-USECASE-005
+
+Coverage query tests. Acceptance: Coverage gap tests green.
+
+
+### TEST-MCP-USECASE-006
+
+Migration apply empty and production-shaped. Acceptance: UseCaseMigrationApplyTests green 0 skip.
+
+
+### TEST-MCP-USECASE-007
+
+Audit emission on UC mutations. Acceptance: Audit tests green for create/update/delete/link.
+
+
+### TEST-MCP-USECASE-008
+
+UI asset REST-only tests. Acceptance: UseCaseUiAssetTests green.
+
+
+### TEST-MCP-USECASE-009
+
+Approval and product hooks tests. Acceptance: Expanded scope approval/product tests green.
+
+
+### TEST-MCP-USECASE-010
+
+Plugin-core usecase jest tests. Acceptance: usecase.test.ts green.
+
+
+### TEST-MCP-USECASE-011
+
+Deploy smoke after UpdateService. Acceptance: health, /usecases/, create/link/diagram/coverage smoke log green.
+
+
+### TEST-MCP-USECASE-012
+
+UML graph serialization goldens Mermaid schema v1 + PlantUML. Covers AC-013-*, AC-014-*, AC-T14-*.
+
+
+### TEST-MCP-USECASE-013
+
+Diagram graph CQRS/storage get put isolation soft-delete invalid audit. Covers AC-012-*, AC-T11-3, AC-T12-1, AC-T16-1.
+
+
+### TEST-MCP-USECASE-014
+
+Controller/client diagram-graph and kind=usecase export. Covers AC-T13-*, HTTP AC-012-5.
+
+
+### TEST-MCP-USECASE-015
+
+Canvas UI asset/contract tests palette canvas drag hooks REST-only. Covers AC-011-*, AC-T15-*.
+
+
+### TEST-MCP-USECASE-016
+
+Migration apply for graph storage. Covers AC-T11-1, AC-T11-2.
+
+
+### TEST-MCP-USECASE-017
+
+Adversarial Grok hostile validator + live canvas smoke claim pack.
+
 
 
 ## TEST-MCP-WIKIEXPORT

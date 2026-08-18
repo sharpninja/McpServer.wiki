@@ -16,12 +16,16 @@
   - [REPL User Guide](REPL-User-Guide)
   - [REPL Agent Guide](REPL-Agent-Guide)
   - [REPL Migration Guide](REPL-Migration-Guide)
+  - [Handoff Ingestion](Handoff-Ingestion)
 - Architecture
   - [MCP Server Operations Guide](MCP-Server-Operations)
   - [QuadBrain Architecture](QuadBrain)
   - [QBAgent](QBAgent)
   - [Agent Plugin Availability](Agent-Plugin-Availability)
   - [Agent Plugin Feature Matrix](Agent-Plugin-Feature-Matrix)
+  - [Use Case Extension Design v3](Use-Case-Extension-Design-v3)
+  - [Use Case Diagram Mermaid Schema v1](Use-Case-Diagram-Mermaid-Schema-v1)
+  - [Session Log Schema](Session-Log-Schema)
 - Process
   - [Byrd Development Process v4](Byrd-Development-Process)
   - [Release Checklist](Release-Checklist)
@@ -36,3 +40,4 @@
 - [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-AGENT-GUIDE.md)
 - [Federation Guidance](https://github.com/sharpninja/McpServer/blob/develop/docs/context/federation.md)
 - [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/develop/docs/AGENT-PLUGIN-AVAILABILITY.md)
+
