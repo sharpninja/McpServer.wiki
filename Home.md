@@ -26,18 +26,26 @@
   - [Use Case Extension Design v3](Use-Case-Extension-Design-v3)
   - [Use Case Diagram Mermaid Schema v1](Use-Case-Diagram-Mermaid-Schema-v1)
   - [Session Log Schema](Session-Log-Schema)
+  - [TODO Schema](TODO-Schema)
+  - [Session Log Action Types](Action-Types)
+  - [MCP Memories](MCP-Memories)
+  - [Federation](Federation)
 - Process
   - [Byrd Development Process v4](Byrd-Development-Process)
   - [Release Checklist](Release-Checklist)
   - [Onboarding: Human and AI Partnership](Onboarding-Human-AI-Partnership)
+  - [TODO-Centered Byrd Execution Spec](Byrd-Todo-Execution-Spec)
 - Operations
   - [Azure Pipelines](Azure-Pipelines)
+  - [Cloudflare Tunnel](Operations/Tunnel-Cloudflare)
+  - [FRP Railway Tunnel](Operations/Tunnel-FRP-Railway)
+  - [Ngrok Tunnel](Operations/Tunnel-Ngrok)
 
 ## User Documentation
 
-- [User Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/USER-GUIDE.md)
-- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-USER-GUIDE.md)
-- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-AGENT-GUIDE.md)
-- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/develop/docs/context/federation.md)
-- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/develop/docs/AGENT-PLUGIN-AVAILABILITY.md)
+- [User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/USER-GUIDE.md)
+- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-USER-GUIDE.md)
+- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-AGENT-GUIDE.md)
+- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/main/docs/context/federation.md)
+- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/main/docs/AGENT-PLUGIN-AVAILABILITY.md)
 
