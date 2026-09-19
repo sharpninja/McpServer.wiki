@@ -17,6 +17,9 @@
   - [REPL Agent Guide](REPL-Agent-Guide)
   - [REPL Migration Guide](REPL-Migration-Guide)
   - [Handoff Ingestion](Handoff-Ingestion)
+  - [Project README](Project-Readme)
+  - [Documentation Index](Documentation-Index)
+  - [Claude Hook Validation Skill](Claude-Hook-Validation-Skill)
 - Architecture
   - [MCP Server Operations Guide](MCP-Server-Operations)
   - [QuadBrain Architecture](QuadBrain)
@@ -29,7 +32,14 @@
   - [TODO Schema](TODO-Schema)
   - [Session Log Action Types](Action-Types)
   - [MCP Memories](MCP-Memories)
+  - [Memory Benchmarks](Memory-Benchmarks)
   - [Federation](Federation)
+  - [API Capabilities](API-Capabilities)
+  - [Compliance Rules](Compliance-Rules)
+  - [Module Bootstrap](Module-Bootstrap)
+  - [YAML Object Mutation](YAML-Object-Mutation)
+  - [Session Log Workflow API](Session-Log-Workflow-API)
+  - [Scratch Workspace Integration Tests](Scratch-Workspace-Integration-Tests)
 - Process
   - [Byrd Development Process v4](Byrd-Development-Process)
   - [Release Checklist](Release-Checklist)
@@ -40,12 +50,3 @@
   - [Cloudflare Tunnel](Operations/Tunnel-Cloudflare)
   - [FRP Railway Tunnel](Operations/Tunnel-FRP-Railway)
   - [Ngrok Tunnel](Operations/Tunnel-Ngrok)
-
-## User Documentation
-
-- [User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/USER-GUIDE.md)
-- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-USER-GUIDE.md)
-- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/main/docs/REPL-AGENT-GUIDE.md)
-- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/main/docs/context/federation.md)
-- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/main/docs/AGENT-PLUGIN-AVAILABILITY.md)
-
