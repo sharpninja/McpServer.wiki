@@ -50,3 +50,14 @@
   - [Cloudflare Tunnel](Operations/Tunnel-Cloudflare)
   - [FRP Railway Tunnel](Operations/Tunnel-FRP-Railway)
   - [Ngrok Tunnel](Operations/Tunnel-Ngrok)
+
+## User Documentation
+
+- [User Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/USER-GUIDE.md)
+- [REPL User Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-USER-GUIDE.md)
+- [REPL Agent Guide](https://github.com/sharpninja/McpServer/blob/develop/docs/REPL-AGENT-GUIDE.md)
+- [Federation Guidance](https://github.com/sharpninja/McpServer/blob/develop/docs/context/federation.md)
+- [Agent Plugin Availability](https://github.com/sharpninja/McpServer/blob/develop/docs/AGENT-PLUGIN-AVAILABILITY.md)
+- [MCP Memories](https://github.com/sharpninja/McpServer/blob/develop/docs/context/memory.md)
+- [Memory Benchmarks](https://github.com/sharpninja/McpServer/blob/develop/docs/benchmarks/README.md)
+
