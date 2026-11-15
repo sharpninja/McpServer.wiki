@@ -1,7 +1,7 @@
 {
   "schema": "mcp-requirements-wiki/v1",
   "platform": "github",
-  "generatedAtUtc": "2026-09-23T17:02:00.2628149+00:00",
+  "generatedAtUtc": "2026-11-15T16:58:37.9342555+00:00",
   "documents": [
     "Home.md",
     "Functional-Requirements.md",
@@ -37,6 +37,11 @@
     "Action-Types.md",
     "MCP-Memories.md",
     "Federation.md",
+    "SessionTurn-Review-AgentContext-Architecture.md",
+    "SessionTurn-Review-AgentContext-Architecture-Amendment-1-Durable-HV.md",
+    "xUnit-v3-Test-Architecture-Guidance.md",
+    "Task-Workflow-Architecture.md",
+    "Federation-Dolt-BDPv4-Plan.md",
     "Project-Readme.md",
     "Documentation-Index.md",
     "Claude-Hook-Validation-Skill.md",
@@ -46,6 +51,9 @@
     "YAML-Object-Mutation.md",
     "Session-Log-Workflow-API.md",
     "Scratch-Workspace-Integration-Tests.md",
-    "Memory-Benchmarks.md"
+    "Memory-Benchmarks.md",
+    "Setup/Frontier-Agent-Setup-Prompt-Draft.md",
+    "Operations/Permanent-Local-Audit-Storage.md",
+    "Operations/Workspace-Path-Rekey.md"
   ]
 }
